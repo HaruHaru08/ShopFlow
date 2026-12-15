@@ -9,6 +9,9 @@ import com.shopflow.account.entity.UserAddress;
 import com.shopflow.account.repository.RoleRepository;
 import com.shopflow.account.repository.UserRepository;
 import com.shopflow.account.repository.UserAddressRepository;
+import com.shopflow.security.oauth.GoogleTokenVerifier;
+import com.shopflow.security.oauth.OauthAccount;
+import com.shopflow.security.oauth.OauthAccountRepository;
 import com.shopflow.common.exception.BusinessException;
 import com.shopflow.common.exception.ErrorCode;
 import com.shopflow.security.jwt.JwtTokenProvider;
@@ -32,6 +35,8 @@ public class AccountService {
     private final UserAddressRepository addressRepository;
     private final RoleRepository roleRepository;
     private final RefreshTokenService refreshTokenService;
+    private final GoogleTokenVerifier googleTokenVerifier;
+    private final OauthAccountRepository oauthAccountRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider tokenProvider;
 
@@ -140,6 +145,63 @@ public class AccountService {
     @Transactional
     public void logout(String rawToken) {
         refreshTokenService.revoke(rawToken);
+    }
+
+    // F49: Google login — xác minh ID token, liên kết/tạo user, KHÔNG BAO GIỜ cấp quyền ADMIN
+    @Transactional
+    public AuthDtos.LoginResponse googleLogin(String provider, String idToken) {
+        if (!"GOOGLE".equalsIgnoreCase(provider)) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "Chỉ hỗ trợ đăng nhập Google");
+        }
+        var payload = googleTokenVerifier.verify(idToken);
+        if (!payload.emailVerified()) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST,
+                    "Email Google của bạn chưa được xác thực");
+        }
+
+        User user = oauthAccountRepository
+                .findByProviderAndProviderUserId("GOOGLE", payload.sub())
+                .map(acc -> acc.getUser())
+                .or(() -> {
+                    // Chưa liên kết: tìm user theo email để liên kết, không có -> tạo mới
+                    User existing = userRepository.findByEmail(payload.email().toLowerCase()).orElse(null);
+                    if (existing == null) {
+                        Role customer = roleRepository.findByCode("CUSTOMER")
+                                .orElseThrow(() -> new IllegalStateException("Thiếu role CUSTOMER"));
+                        existing = userRepository.save(User.builder()
+                                .email(payload.email().toLowerCase())
+                                .fullName("Người dùng Google")
+                                .emailVerified(true)
+                                .roles(Set.of(customer))
+                                .build());
+                    }
+                    final User linked = existing;
+                    oauthAccountRepository.save(OauthAccount.builder()
+                            .user(linked)
+                            .provider("GOOGLE")
+                            .providerUserId(payload.sub())
+                            .email(payload.email())
+                            .build());
+                    return java.util.Optional.of(linked);
+                })
+                .filter(u -> u.getStatus() != com.shopflow.account.entity.UserStatus.BANNED)
+                .orElseThrow(() -> new BusinessException(ErrorCode.ACCOUNT_LOCKED, "Tài khoản đã bị khóa"));
+
+        user.setLastLoginAt(LocalDateTime.now());
+        userRepository.save(user);
+
+        UsernamePasswordAuthenticationToken auth =
+                new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
+        String accessToken = tokenProvider.generateAccessToken(auth);
+        long expiresIn = tokenProvider.getRemainingTtlSeconds(accessToken);
+        String rawRefresh = refreshTokenService.issue(user, false);
+
+        return AuthDtos.LoginResponse.builder()
+                .accessToken(accessToken)
+                .refreshToken(rawRefresh)
+                .expiresIn(expiresIn)
+                .user(toUserInfo(user))
+                .build();
     }
 
     public static String sha256Hex(String input) {

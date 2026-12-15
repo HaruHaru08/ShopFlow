@@ -188,3 +188,8 @@ shopflow:
     api:
       max-requests: 1000
       window-seconds: 60
+# Google OAuth (F49) — client id rỗng = chưa cấu hình, backend trả 400 (frontend ẩn nút)
+app:
+  oauth:
+    google:
+      client-id: ${GOOGLE_OAUTH_CLIENT_ID:}

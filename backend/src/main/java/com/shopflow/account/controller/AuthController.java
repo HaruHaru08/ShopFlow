@@ -67,10 +67,15 @@ public class AuthController {
                 .body(ApiResponse.success(null));
     }
 
-    // TODO F49: POST /api/v1/auth/oauth2/google (out of scope v1)
+    // F49: POST /api/v1/auth/oauth2/google — ID token từ Google Identity Services, cookie như login
     @PostMapping("/oauth2/google")
     public ResponseEntity<ApiResponse<AuthDtos.LoginResponse>> googleLogin(
             @Valid @RequestBody AuthDtos.OAuth2LoginRequest request) {
-        throw new UnsupportedOperationException("TODO F49 - out of scope v1");
+        AuthDtos.LoginResponse response = accountService.googleLogin(request.getProvider(), request.getIdToken());
+        var cookie = CookieSupport.buildRefreshCookie(response.getRefreshToken(), 7);
+        response.setRefreshToken(null);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, cookie.toString())
+                .body(ApiResponse.success(response));
     }
 }

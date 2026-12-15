@@ -19,6 +19,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     boolean existsByPhone(String phone);
 
+    boolean existsByRoles_Code(String code);
+
     // TODO F01: Find by email/phone for registration verification
     // TODO F02: Find by email for login
     // TODO F48: Find by ID for profile
