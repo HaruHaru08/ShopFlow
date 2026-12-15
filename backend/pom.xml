@@ -23,7 +23,7 @@
         <lombok.version>1.18.34</lombok.version>
         <jjwt.version>0.12.6</jjwt.version>
         <testcontainers.version>1.21.4</testcontainers.version>
-        <spotbugs.version>4.8.6</spotbugs.version>
+        <spotbugs.version>4.8.6.0</spotbugs.version>
     </properties>
 
     <dependencyManagement>
@@ -205,12 +205,24 @@
                         </env>
                     </image>
                 </configuration>
+                <executions>
+                    <!-- Pom không kế thừa spring-boot-starter-parent nên phải bind goal repackage
+                         để package tạo ra fat jar có Main-Class (Dockerfile chạy app.jar). -->
+                    <execution>
+                        <goals>
+                            <goal>repackage</goal>
+                        </goals>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.13.0</version>
                 <configuration>
+                    <!-- Không kế thừa spring-boot-starter-parent nên phải bật tay: Spring đọc tên tham số
+                         @RequestParam/@PathVariable qua reflection (thiếu sẽ 500 khi gọi controller). -->
+                    <parameters>true</parameters>
                     <annotationProcessorPaths>
                         <path>
                             <groupId>org.mapstruct</groupId>
@@ -236,7 +248,7 @@
                 </configuration>
             </plugin>
             <plugin>
-                <groupId>org.codehaus.mojo</groupId>
+                <groupId>com.github.spotbugs</groupId>
                 <artifactId>spotbugs-maven-plugin</artifactId>
                 <version>${spotbugs.version}</version>
                 <configuration>

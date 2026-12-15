@@ -68,4 +68,10 @@ public abstract class AbstractIntegrationTest {
                 .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                 .content(body));
     }
+
+    protected ResultActions getJson(String uri, String bearerToken) throws Exception {
+        return mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                .get(uri)
+                .header(org.springframework.http.HttpHeaders.AUTHORIZATION, "Bearer " + bearerToken));
+    }
 }

@@ -88,7 +88,7 @@ describe('api()', () => {
   it('path /auth/* khi 401 → KHÔNG tự refresh, ném ApiError ngay', async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse({ success: false, code: 'INVALID_CREDENTIALS', message: 'sai' }, 401));
 
-    await expect(apiPost('/auth/login', { identifier: 'a@b.vn', password: 'x' })).rejects.toMatchObject({
+    await expect(apiPost('/auth/login', { email: 'a@b.vn', password: 'x' })).rejects.toMatchObject({
       code: 'INVALID_CREDENTIALS',
     });
     expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -126,7 +126,7 @@ describe('login/logout helpers', () => {
   it('login lưu access token trong memory (không localStorage) và trả response', async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse({ success: true, data: { accessToken: 'tok', user: USER } }));
 
-    const res = await login({ identifier: 'a@b.vn', password: 'x' });
+    const res = await login({ email: 'a@b.vn', password: 'x' });
 
     expect(res.accessToken).toBe('tok');
     expect(getAccessToken()).toBe('tok');

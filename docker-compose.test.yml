@@ -1,0 +1,58 @@
+# Compose môi trường KIỂM THỬ auth — tách biệt tuyệt đối với dữ liệu thật:
+#   docker compose -p shopflow-auth-test -f docker-compose.test.yml up -d --build
+#   ... chạy e2e theo docs/superpowers/plans/auth-e2e-checklist.md ...
+#   docker compose -p shopflow-auth-test -f docker-compose.test.yml down -v
+# Cần env trước khi chạy: JWT_PRIVATE_KEY, JWT_PUBLIC_KEY (PEM một dòng, \n là ký tự escape),
+#   SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD, MYSQL_ROOT_PASSWORD (tùy chọn).
+services:
+  mysql:
+    image: mysql:8
+    container_name: shopflow-test-mysql # BẮT BUỘC override: container_name không thuộc namespace -p
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-testrootpass}
+      MYSQL_DATABASE: shopflow_test
+      MYSQL_USER: shopflow
+      MYSQL_PASSWORD: shopflow
+    ports:
+      - "3307:3306" # lệch port với compose dev (3306)
+    volumes:
+      - test_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD:-testrootpass}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - shopflow-test-net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: shopflow-test-backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/shopflow_test?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: shopflow
+      SPRING_DATASOURCE_PASSWORD: shopflow
+      JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY:?JWT_PRIVATE_KEY bắt buộc cho môi trường test}
+      JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY bắt buộc cho môi trường test}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:?SEED_ADMIN_EMAIL bắt buộc}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:?SEED_ADMIN_PASSWORD bắt buộc}
+      CORS_ALLOWED_ORIGINS: http://localhost:5173
+      # Ruling (Task 1): Flyway là nguồn chân lý schema; Hibernate validate đang trôi ngoài phạm vi auth
+      # (commission_ledger thiếu cột amount) — môi trường test tắt validate, drift do test nghiệp vụ riêng bắt.
+      SPRING_JPA_HIBERNATE_DDL_AUTO: none
+    ports:
+      - "8081:8080" # lệch port với compose dev (8080)
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - shopflow-test-net
+
+volumes:
+  test_mysql_data:
+
+networks:
+  shopflow-test-net:

@@ -97,7 +97,8 @@ public class AccountService {
         userRepository.save(user);
 
         UsernamePasswordAuthenticationToken auth =
-                new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
+                // Principal là user id: JwtTokenProvider.getAuthentication parse subject thành Long (lỗi 401 e2e nếu subject là email).
+                new UsernamePasswordAuthenticationToken(String.valueOf(user.getId()), null, user.getAuthorities());
         String accessToken = tokenProvider.generateAccessToken(auth);
         long expiresIn = tokenProvider.getRemainingTtlSeconds(accessToken);
 
@@ -131,7 +132,8 @@ public class AccountService {
         RefreshTokenService.Rotated rotated = refreshTokenService.rotate(rawToken);
         User user = rotated.user();
         UsernamePasswordAuthenticationToken auth =
-                new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
+                // Principal là user id: JwtTokenProvider.getAuthentication parse subject thành Long (lỗi 401 e2e nếu subject là email).
+                new UsernamePasswordAuthenticationToken(String.valueOf(user.getId()), null, user.getAuthorities());
         String accessToken = tokenProvider.generateAccessToken(auth);
         long expiresIn = tokenProvider.getRemainingTtlSeconds(accessToken);
         return new RefreshResult(AuthDtos.RefreshResponse.builder()
@@ -191,7 +193,8 @@ public class AccountService {
         userRepository.save(user);
 
         UsernamePasswordAuthenticationToken auth =
-                new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
+                // Principal là user id: JwtTokenProvider.getAuthentication parse subject thành Long (lỗi 401 e2e nếu subject là email).
+                new UsernamePasswordAuthenticationToken(String.valueOf(user.getId()), null, user.getAuthorities());
         String accessToken = tokenProvider.generateAccessToken(auth);
         long expiresIn = tokenProvider.getRemainingTtlSeconds(accessToken);
         String rawRefresh = refreshTokenService.issue(user, false);

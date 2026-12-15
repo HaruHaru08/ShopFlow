@@ -142,7 +142,7 @@ export interface LoginResponse {
   user: AuthUser;
 }
 
-export async function login(body: { identifier: string; password: string; rememberMe?: boolean }): Promise<LoginResponse> {
+export async function login(body: { email: string; password: string; rememberMe?: boolean }): Promise<LoginResponse> {
   const res = await api<LoginResponse>('/auth/login', { method: 'POST', body: JSON.stringify(body) });
   setAccessToken(res.accessToken);
   return res;

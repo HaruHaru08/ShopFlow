@@ -84,6 +84,27 @@ class AuthFlowTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void access_token_is_parsed_and_identity_known_on_protected_endpoint() throws Exception {
+        // Lỗi e2e: token đặt subject = email trong khi JwtTokenProvider.getAuthentication
+        // parse subject thành user id (Long) → NumberFormatException → mọi request Bearer đều 401.
+        // Sau fix: token được parse, danh tính CUSTOMER được nhận diện → 403 (thiếu quyền), KHÔNG 401.
+        // Dùng 403 thay vì 200 vì không có endpoint customer nào đã implement (F21/F48 đều TODO)
+        // và không được seed thêm ADMIN (AdminSeederTest giả định DB chưa có ADMIN).
+        seedUser("protected@test.vn");
+        String body = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .post("/api/v1/auth/login")
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email":"protected@test.vn","password":"%s"}""".formatted(PASSWORD)))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        String token = com.jayway.jsonpath.JsonPath.read(body, "$.data.accessToken");
+
+        getJson("/api/v1/seller/shop", token)
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void login_wrong_password_401() throws Exception {
         seedUser("login-wrong@test.vn");
         postJson("/api/v1/auth/login", """

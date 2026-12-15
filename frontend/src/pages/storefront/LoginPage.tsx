@@ -30,7 +30,7 @@ export default function LoginPage() {
     setError(null);
     setLoading(true);
     try {
-      const res = await apiLogin({ identifier: emailOrPhone, password, rememberMe });
+      const res = await apiLogin({ email: emailOrPhone, password, rememberMe });
       handleAuthSuccess(res);
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Đăng nhập thất bại';
