@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { apiPost } from '../../api/client';
-import { useAuth } from '../../auth/AuthContext';
+import { register as apiRegister } from '../../api/client';
+import { splitEmailOrPhone } from '../../auth/identifier';
 import './RegisterPage.css';
 
 export default function RegisterPage() {
@@ -18,7 +18,6 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [passwordStrength, setPasswordStrength] = useState(0);
 
-  const { login } = useAuth();
   const navigate = useNavigate();
 
   const updatePasswordStrength = (value: string) => {
@@ -44,6 +43,11 @@ export default function RegisterPage() {
     e.preventDefault();
     setError(null);
 
+    const identity = splitEmailOrPhone(form.emailOrPhone);
+    if (!identity) {
+      setError('Vui lòng nhập email hợp lệ hoặc số điện thoại 9-11 số');
+      return;
+    }
     if (form.password !== form.confirmPassword) {
       setError('Mật khẩu nhập lại không khớp');
       return;
@@ -55,16 +59,14 @@ export default function RegisterPage() {
 
     setLoading(true);
     try {
-      const res = await apiPost<{ accessToken: string; role: 'CUSTOMER' }>(
-        '/auth/register',
-        {
-          fullName: form.fullName,
-          emailOrPhone: form.emailOrPhone,
-          password: form.password,
-        }
-      );
-      login(res.accessToken, 'CUSTOMER');
-      navigate('/');
+      // Backend chỉ cấp token khi đăng nhập — sau đăng ký về trang login kèm banner.
+      await apiRegister({
+        fullName: form.fullName,
+        email: identity.email ?? '',
+        phone: identity.phone,
+        password: form.password,
+      });
+      navigate('/login?registered=1');
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Đăng ký thất bại';
       setError(message);

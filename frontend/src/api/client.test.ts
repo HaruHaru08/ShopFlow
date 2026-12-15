@@ -103,22 +103,22 @@ describe('ApiError — map code sang tiếng Việt', () => {
     ['RESOURCE_ALREADY_EXISTS', 'Email hoặc số điện thoại đã được đăng ký'],
   ])('%s → "%s"', async (code, expected) => {
     fetchMock.mockResolvedValueOnce(jsonResponse({ success: false, code, message: 'backend msg' }, 401));
-    const err = await api('/x').catch((e) => e);
+    const err = (await api('/x').catch((e) => e)) as ApiError;
     expect(err).toBeInstanceOf(ApiError);
     expect(err.message).toBe(expected);
   });
 
   it('code lạ → dùng message của backend; không message → mặc định', async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse({ success: false, code: 'SOMETHING', message: 'backend msg' }, 400));
-    expect((await api('/x').catch((e) => e)).message).toBe('backend msg');
+    expect(((await api('/x').catch((e) => e)) as ApiError).message).toBe('backend msg');
 
     fetchMock.mockResolvedValueOnce(jsonResponse({ success: false }, 500));
-    expect((await api('/x').catch((e) => e)).message).toBe('Có lỗi xảy ra, vui lòng thử lại');
+    expect(((await api('/x').catch((e) => e)) as ApiError).message).toBe('Có lỗi xảy ra, vui lòng thử lại');
   });
 
   it('lỗi mạng → "Không thể kết nối máy chủ"', async () => {
     fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
-    expect((await api('/x').catch((e) => e)).message).toBe('Không thể kết nối máy chủ');
+    expect(((await api('/x').catch((e) => e)) as ApiError).message).toBe('Không thể kết nối máy chủ');
   });
 });
 

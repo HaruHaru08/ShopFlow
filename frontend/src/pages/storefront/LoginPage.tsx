@@ -1,7 +1,8 @@
-import { useState, type FormEvent } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { apiPost } from '../../api/client';
-import { useAuth } from '../../auth/AuthContext';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
+import { apiPost, login as apiLogin, type LoginResponse } from '../../api/client';
+import { useAuth, type Role } from '../../auth/AuthContext';
+import { initGoogleButton, isGoogleConfigured } from '../../auth/google';
 import './LoginPage.css';
 
 export default function LoginPage() {
@@ -11,21 +12,26 @@ export default function LoginPage() {
   const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [params] = useSearchParams();
+  const registered = params.get('registered') === '1';
 
-  const { login } = useAuth();
+  const { loginWithResponse } = useAuth();
   const navigate = useNavigate();
+  const googleContainerRef = useRef<HTMLDivElement>(null);
+
+  const handleAuthSuccess = (res: LoginResponse) => {
+    loginWithResponse(res);
+    const role: Role | null = res.user.roles.includes('ADMIN') ? 'ADMIN' : res.user.roles.includes('SELLER') ? 'SELLER' : 'CUSTOMER';
+    navigate(role === 'ADMIN' ? '/admin' : role === 'SELLER' ? '/shop' : '/');
+  };
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
     setLoading(true);
     try {
-      const res = await apiPost<{ accessToken: string; role: 'CUSTOMER' | 'SELLER' | 'ADMIN' }>(
-        '/auth/login',
-        { emailOrPhone, password }
-      );
-      login(res.accessToken, res.role);
-      navigate(res.role === 'ADMIN' ? '/admin' : res.role === 'SELLER' ? '/shop' : '/');
+      const res = await apiLogin({ identifier: emailOrPhone, password, rememberMe });
+      handleAuthSuccess(res);
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Đăng nhập thất bại';
       setError(message);
@@ -33,6 +39,25 @@ export default function LoginPage() {
       setLoading(false);
     }
   };
+
+  // Nút Google thật (F49): GSI cấp ID token → backend xác minh. Không cấu hình client id → ẩn nút.
+  useEffect(() => {
+    if (!isGoogleConfigured() || !googleContainerRef.current) return;
+    const cleanup = initGoogleButton(googleContainerRef.current, async (idToken) => {
+      setError(null);
+      setLoading(true);
+      try {
+        const res = await apiPost<LoginResponse>('/auth/oauth2/google', { provider: 'GOOGLE', idToken });
+        handleAuthSuccess(res);
+      } catch (err: unknown) {
+        setError(err instanceof Error ? err.message : 'Đăng nhập Google thất bại');
+      } finally {
+        setLoading(false);
+      }
+    });
+    return cleanup ?? undefined;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className="login-page" data-node-id="1:2">
@@ -96,6 +121,13 @@ export default function LoginPage() {
       {/* Right Section - Login Form */}
       <div className="login-right" data-node-id="1:56" data-name="Section - Biểu mẫu đăng nhập">
         <div className="login-card" data-node-id="1:57" data-name="Background+Border">
+          {/* Banner sau khi đăng ký thành công */}
+          {registered && (
+            <div className="success-banner" role="status">
+              Đăng ký thành công. Vui lòng đăng nhập.
+            </div>
+          )}
+
           {/* Card Header */}
           <div className="card-header" data-node-id="1:59" data-name="Card Header">
             <h2 className="card-title" data-node-id="1:61">
@@ -205,45 +237,16 @@ export default function LoginPage() {
             </button>
           </form>
 
-          {/* Divider */}
-          <div className="divider" data-node-id="1:99" data-name="Divider">
-            <div className="divider-line" data-node-id="1:100" />
-            <span className="divider-text" data-node-id="1:102">hoặc</span>
-            <div className="divider-line" data-node-id="1:103" />
-          </div>
-
-          {/* Google Login Button */}
-          <button
-            type="button"
-            className="google-button"
-            data-node-id="1:104"
-            data-name="Google Login Button"
-            disabled={loading}
-            onClick={() => {
-              // TODO F49: Google login (out of v1 scope)
-            }}
-          >
-            <img src="/assets/figma/icon-google.svg" alt="" className="google-icon" data-node-id="1:105" />
-            <span className="google-text" data-node-id="1:111">
-              Tiếp tục với Google
-            </span>
-          </button>
-
-          {/* Dev-only: Login as Admin (for UI testing without backend) */}
-          {import.meta.env.DEV && (
-            <button
-              type="button"
-              className="dev-admin-button"
-              onClick={() => {
-                localStorage.setItem('accessToken', 'dev-admin-token');
-                localStorage.setItem('role', 'ADMIN');
-                login('dev-admin-token', 'ADMIN');
-                navigate('/admin');
-              }}
-              disabled={loading}
-            >
-              🔧 Đăng nhập Admin (Dev)
-            </button>
+          {/* Google Login Button — render bởi Google Identity Services khi đã cấu hình client id */}
+          {isGoogleConfigured() && (
+            <>
+              <div className="divider" data-node-id="1:99" data-name="Divider">
+                <div className="divider-line" data-node-id="1:100" />
+                <span className="divider-text" data-node-id="1:102">hoặc</span>
+                <div className="divider-line" data-node-id="1:103" />
+              </div>
+              <div ref={googleContainerRef} className="google-button-container" data-node-id="1:104" data-name="Google Login Button" />
+            </>
           )}
 
           {/* Sign Up Link */}

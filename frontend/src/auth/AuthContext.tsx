@@ -1,36 +1,81 @@
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { setAccessToken, logout as apiLogout, type AuthUser, type LoginResponse } from '../api/client';
 
 export type Role = 'CUSTOMER' | 'SELLER' | 'ADMIN';
 
 interface AuthState {
+  user: AuthUser | undefined;
   role: Role | null;
-  token: string | null;
-  login: (token: string, role: Role) => void;
-  logout: () => void;
+  loginWithResponse: (res: LoginResponse) => void;
+  logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
 
+const ROLE_PRIORITY: Role[] = ['ADMIN', 'SELLER', 'CUSTOMER'];
+
+function pickRole(roles: string[]): Role | null {
+  for (const r of ROLE_PRIORITY) {
+    if (roles.includes(r)) return r;
+  }
+  return null;
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
-  // TODO F02: khoi phuc session tu localStorage khi reload; goi GET /api/v1/me de lay role that (F48)
-  const [token, setToken] = useState<string | null>(localStorage.getItem('accessToken'));
-  const [role, setRole] = useState<Role | null>((localStorage.getItem('role') as Role | null) ?? null);
+  const [user, setUser] = useState<AuthUser | undefined>(undefined);
+  const [role, setRole] = useState<Role | null>(null);
 
-  const login = (t: string, r: Role) => {
-    localStorage.setItem('accessToken', t);
-    localStorage.setItem('role', r);
-    setToken(t);
-    setRole(r);
-  };
-  const logout = () => {
-    // TODO F02: goi POST /api/v1/auth/logout de thu hoi refresh token
-    localStorage.removeItem('accessToken');
-    localStorage.removeItem('role');
-    setToken(null);
-    setRole(null);
+  // Bootstrap: thử refresh im lặng (cookie httpOnly) để phục hồi phiên sau reload.
+  useEffect(() => {
+    let cancelled = false;
+    const bootstrap = async () => {
+      try {
+        const res = await fetch(`${import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080/api/v1'}/auth/refresh`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({}),
+        });
+        if (!res.ok) return;
+        const body = (await res.json()) as { data?: { accessToken?: string; user?: AuthUser } };
+        if (cancelled || !body.data?.accessToken || !body.data.user) return;
+        setAccessToken(body.data.accessToken);
+        setUser(body.data.user);
+        setRole(pickRole(body.data.user.roles));
+      } catch {
+        // Chưa đăng nhập hoặc lỗi mạng — bỏ qua, người dùng ở trạng thái khách.
+      }
+    };
+    void bootstrap();
+
+    // Client phát event này khi refresh thất bại → về trạng thái khách.
+    const onExpired = () => {
+      setUser(undefined);
+      setRole(null);
+    };
+    window.addEventListener('sf:session-expired', onExpired);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('sf:session-expired', onExpired);
+    };
+  }, []);
+
+  const loginWithResponse = (res: LoginResponse) => {
+    setAccessToken(res.accessToken);
+    setUser(res.user);
+    setRole(pickRole(res.user.roles));
   };
 
-  return <AuthContext.Provider value={{ role, token, login, logout }}>{children}</AuthContext.Provider>;
+  const logout = async () => {
+    try {
+      await apiLogout();
+    } finally {
+      setUser(undefined);
+      setRole(null);
+    }
+  };
+
+  return <AuthContext.Provider value={{ user, role, loginWithResponse, logout }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth(): AuthState {
