@@ -4,6 +4,8 @@ import com.shopflow.account.dto.AuthDtos;
 import com.shopflow.account.service.AccountService;
 import com.shopflow.common.annotation.CurrentUser;
 import com.shopflow.common.dto.ApiResponse;
+import com.shopflow.common.exception.BusinessException;
+import com.shopflow.common.exception.ErrorCode;
 import com.shopflow.security.CookieSupport;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -38,19 +40,31 @@ public class AuthController {
                 .body(ApiResponse.success(response));
     }
 
-    // TODO F02: POST /api/v1/auth/refresh
+    // F02: POST /api/v1/auth/refresh — đọc refresh token từ httpOnly cookie, cấp đôi mới + cookie mới
     @PostMapping("/refresh")
     public ResponseEntity<ApiResponse<AuthDtos.RefreshResponse>> refresh(
-            @Valid @RequestBody AuthDtos.RefreshRequest request) {
-        return ResponseEntity.ok(ApiResponse.success(accountService.refresh(request)));
+            @CookieValue(name = CookieSupport.REFRESH_COOKIE, required = false) String refreshToken) {
+        if (refreshToken == null || refreshToken.isBlank()) {
+            throw new BusinessException(ErrorCode.INVALID_CREDENTIALS,
+                    "Phiên đăng nhập không hợp lệ, vui lòng đăng nhập lại");
+        }
+        AccountService.RefreshResult result = accountService.refresh(refreshToken);
+        var cookie = CookieSupport.buildRefreshCookie(result.rawNew(), 7);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, cookie.toString())
+                .body(ApiResponse.success(result.response()));
     }
 
-    // TODO F02: POST /api/v1/auth/logout
+    // F02: POST /api/v1/auth/logout — thu hồi refresh token + xóa cookie (Max-Age=0)
     @PostMapping("/logout")
     public ResponseEntity<ApiResponse<Void>> logout(
-            @Valid @RequestBody AuthDtos.LogoutRequest request) {
-        accountService.logout(request);
-        return ResponseEntity.ok(ApiResponse.success(null));
+            @CookieValue(name = CookieSupport.REFRESH_COOKIE, required = false) String refreshToken) {
+        if (refreshToken != null && !refreshToken.isBlank()) {
+            accountService.logout(refreshToken);
+        }
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, CookieSupport.clearRefreshCookie().toString())
+                .body(ApiResponse.success(null));
     }
 
     // TODO F49: POST /api/v1/auth/oauth2/google (out of scope v1)

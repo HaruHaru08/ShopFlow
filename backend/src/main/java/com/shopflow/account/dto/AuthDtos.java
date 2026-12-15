@@ -73,34 +73,15 @@ public class AuthDtos {
         private java.util.List<String> roles;
     }
 
-    // TODO F02: Refresh token request/response
-    @Data
-    @Builder
-    @NoArgsConstructor
-    @AllArgsConstructor
-    public static class RefreshRequest {
-        @NotBlank
-        private String refreshToken;
-    }
-
+    // F02: Refresh response — refresh token đi qua httpOnly cookie, không nằm trong body
     @Data
     @Builder
     @NoArgsConstructor
     @AllArgsConstructor
     public static class RefreshResponse {
         private String accessToken;
-        private String refreshToken;
         private Long expiresIn;
-    }
-
-    // TODO F02: Logout request
-    @Data
-    @Builder
-    @NoArgsConstructor
-    @AllArgsConstructor
-    public static class LogoutRequest {
-        @NotBlank
-        private String refreshToken;
+        private UserInfo user;
     }
 
     // TODO F48: Change password

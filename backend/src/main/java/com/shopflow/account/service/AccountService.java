@@ -3,11 +3,9 @@ package com.shopflow.account.service;
 import com.shopflow.account.dto.AuthDtos;
 import com.shopflow.account.dto.AddressDtos;
 import com.shopflow.account.dto.ProfileDtos;
-import com.shopflow.account.entity.RefreshToken;
 import com.shopflow.account.entity.Role;
 import com.shopflow.account.entity.User;
 import com.shopflow.account.entity.UserAddress;
-import com.shopflow.account.repository.RefreshTokenRepository;
 import com.shopflow.account.repository.RoleRepository;
 import com.shopflow.account.repository.UserRepository;
 import com.shopflow.account.repository.UserAddressRepository;
@@ -22,13 +20,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
-import java.time.Instant;
 import java.time.LocalDateTime;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Set;
 
@@ -39,11 +31,9 @@ public class AccountService {
     private final UserRepository userRepository;
     private final UserAddressRepository addressRepository;
     private final RoleRepository roleRepository;
-    private final RefreshTokenRepository refreshTokenRepository;
+    private final RefreshTokenService refreshTokenService;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider tokenProvider;
-
-    private static final SecureRandom RANDOM = new SecureRandom();
 
     // F01: Đăng ký — tạo user CUSTOMER, KHÔNG tự đăng nhập (frontend đưa về /login?registered=1)
     @Transactional
@@ -106,7 +96,7 @@ public class AccountService {
         String accessToken = tokenProvider.generateAccessToken(auth);
         long expiresIn = tokenProvider.getRemainingTtlSeconds(accessToken);
 
-        String rawRefresh = issueRefreshToken(user, Boolean.TRUE.equals(request.getRememberMe()));
+        String rawRefresh = refreshTokenService.issue(user, Boolean.TRUE.equals(request.getRememberMe()));
 
         return AuthDtos.LoginResponse.builder()
                 .accessToken(accessToken)
@@ -127,43 +117,33 @@ public class AccountService {
                 .build();
     }
 
-    private String issueRefreshToken(User user, boolean rememberMe) {
-        long ttlDays = rememberMe ? 30 : 7;
-        byte[] bytes = new byte[32];
-        RANDOM.nextBytes(bytes);
-        String raw = java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-
-        RefreshToken entity = RefreshToken.builder()
-                .user(user)
-                .tokenHash(sha256Hex(raw))
-                .expiresAt(LocalDateTime.now().plusDays(ttlDays))
-                .build();
-        refreshTokenRepository.save(entity);
-        return raw;
+    // F02: Refresh — rotation + reuse-detection trong RefreshTokenService; trả body mới + raw token mới cho cookie
+    public record RefreshResult(AuthDtos.RefreshResponse response, String rawNew) {
     }
 
-    static String sha256Hex(String input) {
-        try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            return HexFormat.of().formatHex(digest.digest(input.getBytes(StandardCharsets.UTF_8)));
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("Thiếu thuật toán SHA-256", e);
-        }
-    }
-
-    // TODO F02: Refresh access token using refresh token
     @Transactional
-    public AuthDtos.RefreshResponse refresh(AuthDtos.RefreshRequest request) {
-        // Validate refresh token (check hash, expiry, not revoked)
-        // Rotate: revoke old, issue new pair
-        throw new BusinessException(ErrorCode.NOT_IMPLEMENTED, "TODO F02");
+    public RefreshResult refresh(String rawToken) {
+        RefreshTokenService.Rotated rotated = refreshTokenService.rotate(rawToken);
+        User user = rotated.user();
+        UsernamePasswordAuthenticationToken auth =
+                new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
+        String accessToken = tokenProvider.generateAccessToken(auth);
+        long expiresIn = tokenProvider.getRemainingTtlSeconds(accessToken);
+        return new RefreshResult(AuthDtos.RefreshResponse.builder()
+                .accessToken(accessToken)
+                .expiresIn(expiresIn)
+                .user(toUserInfo(user))
+                .build(), rotated.rawNew());
     }
 
-    // TODO F02: Logout - revoke refresh token
+    // F02: Logout — thu hồi refresh token (idempotent: token lạ/đã thu hồi vẫn 200)
     @Transactional
-    public void logout(AuthDtos.LogoutRequest request) {
-        // Find and revoke refresh token
-        throw new BusinessException(ErrorCode.NOT_IMPLEMENTED, "TODO F02");
+    public void logout(String rawToken) {
+        refreshTokenService.revoke(rawToken);
+    }
+
+    public static String sha256Hex(String input) {
+        return RefreshTokenService.sha256Hex(input);
     }
 
     // TODO F48: Get current user profile
