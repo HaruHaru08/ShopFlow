@@ -1,0 +1,781 @@
+/* ==========================================================================
+   LoginPage Styles - Matching Figma design: "ShopFlow — Đăng nhập" (node 1:2)
+   Split layout: Left 720px (intro) + Right flexible (form)
+   ========================================================================== */
+
+.login-page {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  background: #fcf8ff;
+  color-scheme: light; /* Figma chỉ có giao diện sáng — luôn ép light để không bị dark mode của HĐH */
+}
+
+/* ==========================================================================
+   LEFT SECTION - Introduction (720px fixed, gradient background)
+   ========================================================================== */
+
+.login-page .login-left {
+  position: relative;
+  width: 720px;
+  min-height: 100vh;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 40px;
+  box-sizing: border-box;
+  background: linear-gradient(
+    125.112deg,
+    #4f46e5 0%,
+    #7c3aed 50%,
+    #ec4899 100%
+  );
+  overflow: hidden;
+}
+
+/* Abstract Floating Shapes */
+.login-page .floating-shapes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.login-page .shape {
+  position: absolute;
+  border-radius: 9999px;
+}
+
+.login-page .shape-1 {
+  right: -96px;
+  top: -96px;
+  width: 384px;
+  height: 384px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.login-page .shape-2 {
+  left: -80px;
+  top: 341.33px;
+  width: 288px;
+  height: 288px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.login-page .shape-3 {
+  right: 48px;
+  bottom: 48px;
+  width: 160px;
+  height: 160px;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.login-page .shape-4 {
+  right: 90.05px;
+  top: 106.05px;
+  width: 75.908px;
+  height: 75.908px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.login-page .shape-4::before {
+  content: '';
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.15);
+  transform: rotate(12deg);
+}
+
+.login-page .shape-5 {
+  left: 180px;
+  bottom: 144px;
+  width: 40px;
+  height: 40px;
+  background: rgba(249, 115, 22, 0.4);
+  border-radius: 9999px;
+}
+
+/* Bottom Scrim for Text Legibility */
+.login-page .bottom-scrim {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 224px;
+  background: linear-gradient(
+    to top,
+    rgba(27, 27, 36, 0.25) 0%,
+    rgba(27, 27, 36, 0) 100%
+  );
+  pointer-events: none;
+}
+
+/* Header - Logo */
+.login-page .login-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  position: relative;
+  z-index: 1;
+}
+
+.login-page .logo-wrapper {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.login-page .logo-svg {
+  width: 24px;
+  height: 24px;
+}
+
+.login-page .logo-text-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.login-page .logo-text {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 30px;
+  letter-spacing: -0.55px;
+  color: #fff;
+  white-space: nowrap;
+}
+
+/* Center Illustration */
+.login-page .illustration-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 0;
+  width: 100%;
+  position: relative;
+  z-index: 1;
+}
+
+.login-page .illustration-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 384px;
+}
+
+.login-page .illustration-image {
+  width: 100%;
+  aspect-ratio: 384 / 307.19;
+  filter: drop-shadow(0 25px 25px rgba(0, 0, 0, 0.15));
+}
+
+.login-page .illustration-svg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Bottom Headline & Subtitle */
+.login-page .headline-section {
+  max-width: 512px;
+  width: 100%;
+  position: relative;
+  z-index: 1;
+}
+
+.login-page .headline-text {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 40px;
+  line-height: 48px;
+  letter-spacing: -0.75px;
+  color: #fff;
+}
+
+.login-page .headline-line {
+  margin: 0;
+}
+
+.login-page .subtitle-container {
+  max-width: 448px;
+  margin-top: 8px;
+}
+
+.login-page .subtitle-text {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 24px;
+  color: #fff;
+}
+
+.login-page .subtitle-line {
+  margin: 0;
+}
+
+/* ==========================================================================
+   RIGHT SECTION - Login Form (flexible width, centered card)
+   ========================================================================== */
+
+.login-page .login-right {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* 40px thay vì 226.5px cố định để trang luôn vừa 100vh (không cần vuốt xuống);
+     card vẫn được căn giữa như Figma vì .login-right là flex center */
+  padding: 40px;
+  box-sizing: border-box;
+  background: #fcf8ff;
+  min-height: 100vh;
+}
+
+.login-page .login-card {
+  width: 100%;
+  max-width: 448px;
+  background: #fff;
+  border: 1px solid rgba(199, 196, 216, 0.5);
+  border-radius: 16px;
+  padding: 32px; /* đúng Figma: đo từ ảnh login_figma.png = 32px */
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 23.5px; /* đúng Figma */
+  box-shadow:
+    0 20px 25px -5px rgba(79, 70, 229, 0.1),
+    0 8px 10px -6px rgba(79, 70, 229, 0.1);
+}
+
+/* Card Header */
+.login-page .card-header {
+  width: 100%;
+}
+
+.login-page .card-title {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 28px;
+  line-height: 36px;
+  letter-spacing: -0.4px;
+  color: #1b1b24;
+  margin: 0 0 4px;
+}
+
+.login-page .card-subtitle {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 21px;
+  color: #464555;
+  margin: 0;
+}
+
+/* Login Form */
+.login-page .login-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px; /* đúng Figma */
+}
+
+/* Form Field */
+.login-page .form-field {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.login-page .field-label {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px;
+  color: #1b1b24;
+}
+
+/* Input Wrapper */
+.login-page .input-wrapper {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.login-page .input-field {
+  width: 100%;
+  flex: none; /* không để flex-basis:0% (từ flex:1) đè height:39px khi wrapper là cột */
+}
+
+.login-page .input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 21px;
+  color: #464555;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.login-page .input::placeholder {
+  color: rgba(70, 69, 85, 0.6);
+}
+
+.login-page .input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Input Container Styling (the visible border/background) */
+/* Đo lại từ Figma: mép trái input (x=889) trùng mép trái label (x=890) và nút (x=889) → input full width 382px, thẳng hàng với label */
+.login-page .input-wrapper,
+.login-page .google-button {
+  width: 100%;
+}
+
+.login-page .input-wrapper .input-field {
+  background: #fff;
+  border: 1px solid #c7c4d8;
+  border-radius: 12px;
+  width: 100%;
+  height: 39px; /* đúng Figma (đo từ ảnh: 39px kể cả viền) */
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+}
+
+/* Email input: chừa chỗ icon trái (icon 20px ở left 16px, chữ bắt đầu ở 45px) */
+.login-page .input-wrapper:has(.mail-icon) .input-field {
+  padding: 0 17px;
+  padding-left: 45px;
+}
+
+/* Password input: chừa chỗ nút hiện/ẩn bên phải (nút 36px ở right 6px, chữ kết thúc ở 49px) */
+.login-page .input-wrapper:has(.toggle-password) .input-field {
+  padding: 0 17px;
+  padding-right: 49px;
+}
+
+.login-page .input-wrapper .input-field:has(.input:focus) {
+  border-color: #4f46e5;
+}
+
+.login-page .input-wrapper .input {
+  appearance: none;
+  -webkit-appearance: none;
+  line-height: 21px;
+  width: 100%;
+}
+
+/* Input Icons */
+.login-page .input-icon {
+  position: absolute;
+  right: auto; /* hủy right:12px từ .input-icon tự do của RegisterPage.css để icon co về đúng 20px */
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+.login-page .mail-icon {
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.login-page .icon-svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+/* Toggle Password Button */
+.login-page .toggle-password {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.login-page .toggle-password:hover {
+  background: rgba(79, 70, 229, 0.08);
+}
+
+.login-page .toggle-password:focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+}
+
+.login-page .toggle-password:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Form Options Row */
+.login-page .form-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.login-page .remember-me {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.login-page .checkbox {
+  width: 16px;
+  height: 16px;
+  border: 1px solid #c7c4d8;
+  border-radius: 6px;
+  background: #fff;
+  accent-color: #4f46e5;
+  flex-shrink: 0;
+}
+
+.login-page .remember-text {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 21px;
+  color: #464555;
+  white-space: nowrap;
+}
+
+.login-page .forgot-password {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px;
+  color: #4f46e5;
+  text-decoration: none;
+  white-space: nowrap;
+  border-radius: 6px;
+  padding: 2px 4px;
+}
+
+.login-page .forgot-password:hover {
+  text-decoration: underline;
+}
+
+.login-page .forgot-password:focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+}
+
+/* Error Message */
+.login-page .error-message {
+  width: 100%;
+  padding: 10px 12px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 18px;
+  color: #dc2626;
+  box-sizing: border-box;
+}
+
+/* Submit Button */
+.login-page .submit-button {
+  width: 100%;
+  border: none;
+  border-radius: 12px;
+  padding: 16px 24px; /* đúng Figma (nút cao 52px) */
+  cursor: pointer;
+  background: #ea580c; /* màu nền nút theo Figma: #EA580C đơn sắc */
+  box-sizing: border-box;
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -2px rgba(0, 0, 0, 0.1);
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 20px;
+  color: #1b1b24;
+  text-align: center;
+  white-space: nowrap;
+  transition: filter 0.15s ease, transform 0.1s ease;
+}
+
+.login-page .submit-button:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+
+.login-page .submit-button:active:not(:disabled) {
+  filter: brightness(0.98);
+  transform: scale(0.99);
+}
+
+.login-page .submit-button:focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+}
+
+.login-page .submit-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Divider */
+.login-page .divider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 4px 0;
+}
+
+.login-page .divider-line {
+  flex: 1;
+  height: 1px;
+  background: #c7c4d8;
+  min-width: 0;
+}
+
+.login-page .divider-text {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 18px;
+  color: #464555;
+  white-space: nowrap;
+  background: #fff;
+  padding: 0 16px;
+}
+
+/* Google Login Button */
+/* width: calc(100% - 19px) đã được set ở rule .login-page .google-button phía trên (inset 19px) */
+.login-page .google-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #c7c4d8;
+  border-radius: 12px;
+  background: #fff;
+  padding: 17px 25px;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.login-page .google-button:hover:not(:disabled) {
+  background: #fafafa;
+  border-color: #b5b3c7;
+}
+
+.login-page .google-button:active:not(:disabled) {
+  background: #f4f3f8;
+}
+
+.login-page .google-button:focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+}
+
+.login-page .google-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.login-page .google-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.login-page .google-text {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 20px;
+  color: #1b1b24;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Dev Admin Button (dev only) */
+.login-page .dev-admin-button {
+  width: 100%;
+  border: 1px dashed #c7c4d8;
+  border-radius: 12px;
+  background: #fafafa;
+  padding: 12px 20px;
+  cursor: pointer;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 20px;
+  color: #464555;
+  text-align: center;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.login-page .dev-admin-button:hover:not(:disabled) {
+  background: #f4f3f8;
+  border-color: #b5b3c7;
+}
+
+.login-page .dev-admin-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Sign Up Link */
+.login-page .signup-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  margin: 0;
+  font-size: 14px;
+  line-height: 0;
+}
+
+.login-page .signup-text {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-weight: 400;
+  line-height: 21px;
+  color: #464555;
+}
+
+.login-page .signup-action {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-weight: 500;
+  line-height: 20px;
+  color: #4f46e5;
+  text-decoration: none;
+}
+
+.login-page .signup-action:hover {
+  text-decoration: underline;
+}
+
+.login-page .signup-action:focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+
+@media (max-width: 1280px) {
+  .login-page .login-left {
+    width: 50%;
+    min-width: 480px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .login-page {
+    flex-direction: column;
+  }
+
+  .login-page .login-left {
+    width: 100%;
+    min-width: 0;
+    min-height: auto;
+    padding: 32px 24px 48px;
+    min-height: 50vh;
+  }
+
+  .login-page .login-right {
+    padding: 32px 24px;
+    min-height: auto;
+  }
+
+  .login-page .login-card {
+    padding: 24px;
+  }
+
+  .login-page .floating-shapes {
+    display: none;
+  }
+
+  .login-page .bottom-scrim {
+    display: none;
+  }
+
+  .login-page .illustration-wrapper {
+    padding: 24px 0;
+  }
+
+  .login-page .headline-text {
+    font-size: 32px;
+    line-height: 40px;
+  }
+
+  .login-page .subtitle-text {
+    font-size: 14px;
+    line-height: 21px;
+  }
+}
+
+@media (max-width: 480px) {
+  .login-page .login-left {
+    padding: 24px 16px 32px;
+  }
+
+  .login-page .login-right {
+    padding: 24px 16px;
+  }
+
+  .login-page .login-card {
+    padding: 20px;
+    border-radius: 12px;
+  }
+
+  .login-page .card-title {
+    font-size: 24px;
+    line-height: 32px;
+  }
+
+  .login-page .card-subtitle {
+    font-size: 13px;
+    line-height: 19px;
+  }
+
+  .login-page .headline-text {
+    font-size: 28px;
+    line-height: 36px;
+  }
+}

@@ -1,0 +1,43 @@
+/* ==========================================================================
+   ShopInventoryPage Styles - Kho hàng (F13-F17, F52)
+   ========================================================================== */
+
+.shop-inventory-page {
+  padding: 40px 24px;
+  max-width: 1000px;
+  margin: 0 auto;
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text, #6b6375);
+  background: var(--bg, #fff);
+}
+
+.shop-inventory-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.shop-inventory-container h1 {
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--text-h, #08060d);
+  margin: 0;
+  letter-spacing: -0.24px;
+}
+
+.shop-inventory-subtitle {
+  font-size: 15px;
+  color: var(--text, #6b6375);
+  margin: 0;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 24px;
+  text-align: center;
+  color: var(--text, #6b6375);
+  font-size: 16px;
+}

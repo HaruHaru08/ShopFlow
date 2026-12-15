@@ -1,0 +1,71 @@
+# Test profile configuration
+# Activated with SPRING_PROFILES_ACTIVE=test
+# Uses Testcontainers for MySQL
+
+spring:
+  config:
+    activate:
+      on-profile: test
+
+  datasource:
+    url: jdbc:tc:mysql:8.0:///shopflow_test?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=utf8mb4
+    username: test
+    password: test
+    hikari:
+      maximum-pool-size: 10
+
+  flyway:
+    url: jdbc:tc:mysql:8.0:///shopflow_test?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=utf8mb4
+    user: test
+    password: test
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: true
+
+# Disable scheduling in tests
+spring:
+  task:
+    scheduling:
+      pool:
+        size: 0
+
+# Logging - minimal for tests
+logging:
+  level:
+    com.shopflow: INFO
+    org.springframework: WARN
+    org.hibernate: WARN
+
+# Actuator - minimal for tests
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+# JWT - test keys
+jwt:
+  private-key: |
+    -----BEGIN PRIVATE KEY-----
+    MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQD...
+    -----END PRIVATE KEY-----
+  public-key: |
+    -----BEGIN PUBLIC KEY-----
+    MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA...
+    -----END PUBLIC KEY-----
+  access-token-ttl-minutes: 15
+  refresh-token-ttl-days: 7
+
+# Test specific
+shopflow:
+  pagination:
+    default-page-size: 10
+    max-page-size: 50

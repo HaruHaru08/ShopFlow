@@ -1,0 +1,303 @@
+/* ==========================================================================
+   ShopOrdersPage Styles - Quản lý đơn hàng của shop (F25/F26/F36)
+   ========================================================================== */
+
+.shop-orders-page {
+  padding: 32px 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text, #6b6375);
+}
+
+.shop-orders-loading,
+.shop-orders-error {
+  padding: 48px 24px;
+  text-align: center;
+  font-size: 16px;
+}
+
+.shop-orders-error {
+  color: #dc2626;
+}
+
+.shop-orders-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Header */
+.shop-orders-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.shop-orders-header h1 {
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--text-h, #08060d);
+  margin: 0;
+  letter-spacing: -0.24px;
+}
+
+.shop-orders-subtitle {
+  font-size: 15px;
+  color: var(--text, #6b6375);
+  margin: 0;
+}
+
+/* Toolbar */
+.shop-orders-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-end;
+  background: var(--bg, #fff);
+  border: 1px solid var(--border, #e5e4e7);
+  border-radius: 12px;
+  padding: 16px 20px;
+  box-shadow: var(--shadow, none);
+}
+
+.shop-orders-search {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex: 1;
+  min-width: 280px;
+}
+
+.shop-orders-search-input {
+  flex: 1;
+  min-width: 200px;
+  padding: 10px 14px;
+  border: 1px solid var(--border, #e5e4e7);
+  border-radius: 8px;
+  font-size: 14px;
+  background: var(--bg, #fff);
+  color: var(--text-h, #08060d);
+}
+
+.shop-orders-search-input::placeholder {
+  color: #a1a1aa;
+}
+
+.shop-orders-search-btn {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent, #aa3bff);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.shop-orders-search-btn:hover {
+  opacity: 0.95;
+}
+
+.shop-orders-status-filter {
+  padding: 10px 14px;
+  border: 1px solid var(--border, #e5e4e7);
+  border-radius: 8px;
+  font-size: 14px;
+  background: var(--bg, #fff);
+  color: var(--text-h, #08060d);
+  cursor: pointer;
+  min-width: 170px;
+}
+
+/* Summary cards */
+.shop-orders-summary {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.summary-card {
+  flex: 1;
+  min-width: 160px;
+  background: var(--bg, #fff);
+  border: 1px solid var(--border, #e5e4e7);
+  border-radius: 12px;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: var(--shadow, none);
+}
+
+.summary-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-h, #08060d);
+}
+
+.summary-label {
+  font-size: 13px;
+  color: var(--text, #6b6375);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+/* Table */
+.shop-orders-table-wrapper {
+  overflow-x: auto;
+  background: var(--bg, #fff);
+  border: 1px solid var(--border, #e5e4e7);
+  border-radius: 12px;
+  box-shadow: var(--shadow, none);
+}
+
+.shop-orders-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.shop-orders-table th {
+  text-align: left;
+  padding: 14px 16px;
+  background: #f8f8f9;
+  color: var(--text, #6b6375);
+  font-weight: 600;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  border-bottom: 1px solid var(--border, #e5e4e7);
+}
+
+.shop-orders-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border, #e5e4e7);
+  color: var(--text-h, #08060d);
+}
+
+.shop-orders-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.shop-orders-table tbody tr:hover td {
+  background: #fafafa;
+}
+
+.shop-orders-code {
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text-h, #08060d);
+}
+
+.shop-orders-customer {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.shop-orders-customer div {
+  font-weight: 500;
+}
+
+.shop-orders-phone {
+  font-size: 13px;
+  color: var(--text, #6b6375);
+}
+
+.shop-orders-items {
+  font-weight: 500;
+}
+
+.shop-orders-total {
+  font-weight: 600;
+  color: var(--text-h, #08060d);
+}
+
+.shop-orders-status-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid currentColor;
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.shop-orders-tracking {
+  font-size: 13px;
+}
+
+.shop-orders-tracking-code {
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-weight: 600;
+  color: #3b82f6;
+}
+
+.shop-orders-tracking-none {
+  color: #a1a1aa;
+  font-style: italic;
+}
+
+.shop-orders-date {
+  font-size: 13px;
+  color: var(--text, #6b6375);
+  white-space: nowrap;
+}
+
+.shop-orders-actions {
+  white-space: nowrap;
+}
+
+.shop-orders-action-btn {
+  padding: 6px 12px;
+  border: 1px solid var(--border, #e5e4e7);
+  border-radius: 6px;
+  background: var(--bg, #fff);
+  color: var(--text-h, #08060d);
+  font-size: 13px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.shop-orders-action-btn:hover {
+  border-color: var(--accent, #aa3bff);
+  color: var(--accent, #aa3bff);
+}
+
+.shop-orders-empty {
+  padding: 24px;
+  text-align: center;
+  color: var(--text, #6b6375);
+  font-size: 14px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .shop-orders-page {
+    padding: 16px;
+  }
+
+  .shop-orders-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .shop-orders-search {
+    min-width: 100%;
+  }
+
+  .shop-orders-status-filter {
+    min-width: 100%;
+  }
+
+  .shop-orders-summary {
+    flex-direction: column;
+  }
+
+  .summary-card {
+    min-width: auto;
+  }
+}

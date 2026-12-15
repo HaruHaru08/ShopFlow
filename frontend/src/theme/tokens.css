@@ -1,0 +1,115 @@
+/* ==========================================================================
+   ShopFlow Design Tokens — trích xuất từ Figma (file PXBUZjLnxGI33YpSV6Il5T)
+   Nguồn: frame 1:2 "ShopFlow — Đăng nhập" + các frame tiêu biểu khác.
+   Tiền tố --sf- để không đè lên token sẵn có trong index.css.
+   Lưu ý: một số giá trị đã được tinh chỉnh cho parity (xem TOKENS.md).
+   ========================================================================== */
+
+:root {
+  /* ---- Font ---- */
+  --sf-font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+
+  /* ---- Màu chính (brand gradient) ---- */
+  --sf-primary-1: #4f46e5; /* indigo */
+  --sf-primary-2: #7c3aed; /* violet */
+  --sf-primary-3: #ec4899; /* pink */
+  --sf-gradient-brand: linear-gradient(125.112deg, #4f46e5 0%, #7c3aed 50%, #ec4899 100%);
+
+  /* ---- Màu nền ---- */
+  --sf-bg-page: #fcf8ff;
+  --sf-bg-card: #ffffff;
+
+  /* ---- Màu chữ ---- */
+  --sf-text-dark: #1b1b24;   /* heading, label */
+  --sf-text-body: #464555;   /* body, input text */
+  --sf-text-placeholder: rgba(70, 69, 85, 0.6); /* #46455599 */
+  --sf-text-on-brand: #ffffff;
+
+  /* ---- Màu viền / accent ---- */
+  --sf-border: #c7c4d8;
+  --sf-border-card: rgba(199, 196, 216, 0.5); /* #c7c4d880 */
+  --sf-accent: #4f46e5;      /* link, focus */
+
+  /* ---- Nút chính (màu đơn theo Figma) ---- */
+  --sf-btn-primary-bg: #ea580c;   /* #EA580C đơn sắc */
+  --sf-btn-primary-text: #1b1b24;
+
+  /* ---- Overlay trên nền gradient ---- */
+  --sf-overlay-10: rgba(255, 255, 255, 0.1);  /* #ffffff1a */
+  --sf-overlay-15: rgba(255, 255, 255, 0.15); /* #ffffff26 */
+  --sf-overlay-20: rgba(255, 255, 255, 0.2);  /* #ffffff33 */
+  --sf-overlay-25: rgba(255, 255, 255, 0.25); /* #ffffff40 */
+  --sf-overlay-orange: rgba(249, 115, 22, 0.4); /* #f9731666 */
+  --sf-scrim: rgba(27, 27, 36, 0.25);          /* #1b1b2440 */
+
+  /* ---- Bo góc ---- */
+  --sf-radius-xs: 6px;    /* checkbox, nút icon */
+  --sf-radius-md: 12px;   /* input, nút, logo */
+  --sf-radius-lg: 16px;   /* card, overlay vuông */
+  --sf-radius-full: 9999px;
+
+  /* ---- Đổ bóng ---- */
+  --sf-shadow-card: 0 20px 25px -5px rgba(79, 70, 229, 0.1), 0 8px 10px -6px rgba(79, 70, 229, 0.1);
+  --sf-shadow-btn: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+  --sf-shadow-logo: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --sf-shadow-illustration: drop-shadow(0 25px 25px rgba(0, 0, 0, 0.15));
+
+  /* ---- Khoảng cách ---- */
+  --sf-space-1: 4px;
+  --sf-space-2: 8px;
+  --sf-space-3: 16px;
+  --sf-space-4: 24px;
+  --sf-space-5: 32px;
+  --sf-space-6: 40px;
+
+  /* ---- Kích thước thành phần ---- */
+  --sf-input-height: 41px;        /* pt-10 + pb-11 + line 20-21 */
+  --sf-input-radius: 12px;
+  --sf-input-padding-y: 10px 11px;
+  --sf-input-padding-x: 17px;
+  --sf-input-padding-left-icon: 45px; /* khi có icon trái */
+  --sf-input-padding-right-action: 49px; /* khi có nút phải */
+  --sf-icon-size: 20px;
+  --sf-icon-offset-left: 16px;
+  --sf-icon-offset-top: 9.5px;
+  --sf-toggle-size: 36px;
+  --sf-toggle-offset-right: 6px;
+  --sf-checkbox-size: 16px;
+
+  --sf-btn-radius: 12px;
+  --sf-btn-primary-padding: 16px 24px;   /* Figma gốc; parity đang dùng 15px 24px */
+  --sf-btn-secondary-padding: 17px 25px; /* nút Google */
+  --sf-btn-gap: 8px;
+
+  --sf-card-max-width: 448px;
+  --sf-card-radius: 16px;
+  --sf-card-padding: 33px;        /* Figma gốc; parity đang dùng 12px 32px */
+  --sf-card-gap: 23.5px;          /* Figma gốc; parity đang dùng 16px */
+
+  --sf-form-gap: 16px;            /* Figma gốc; parity đang dùng 10px */
+  --sf-field-gap: 4px;            /* label -> input */
+
+  /* ---- Layout trang login ---- */
+  --sf-login-left-width: 720px;
+  --sf-login-left-padding: 40px;
+  --sf-login-left-gap: 190.4px;
+  --sf-login-right-padding-x: 40px;
+  --sf-login-right-padding-y: 226.5px;
+  --sf-illustration-max-width: 384px;
+  --sf-illustration-height: 307.19px;
+  --sf-headline-max-width: 512px;
+  --sf-subtitle-max-width: 448px;
+
+  /* ---- Typography scale ---- */
+  --sf-text-logo: 700 22px/30px var(--sf-font-family);       letter-spacing: -0.55px;
+  --sf-text-h1: 800 40px/48px var(--sf-font-family);         letter-spacing: -0.75px;
+  --sf-text-subtitle: 400 16px/24px var(--sf-font-family);
+  --sf-text-h2: 700 28px/36px var(--sf-font-family);         letter-spacing: -0.4px;
+  --sf-text-card-sub: 400 14px/21px var(--sf-font-family);
+  --sf-text-label: 500 14px/20px var(--sf-font-family);
+  --sf-text-input: 400 14px/21px var(--sf-font-family);
+  --sf-text-btn: 600 15px/20px var(--sf-font-family);
+  --sf-text-divider: 400 13px/18px var(--sf-font-family);
+  --sf-text-body-sm: 400 14px/21px var(--sf-font-family);
+  --sf-text-link: 500 14px/20px var(--sf-font-family);
+}

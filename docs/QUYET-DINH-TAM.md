@@ -1,0 +1,1 @@
+1. Quyết định: parity 3 viewport (1440x1024, 1024x768, 390x844). 2. Ngưỡng: left-illustration < 2%, login-form < 5%. 3. Nếu 3 vòng fail, escalate như trong hệ thống. 4. Không ghi đè logic nghiệp vụ; các file LoginPage.css/LoginPage.tsx là nơi thay đổi nhất. 5. Đảm bảo env và tokens bảo mật.

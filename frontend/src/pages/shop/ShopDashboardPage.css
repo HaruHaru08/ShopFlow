@@ -1,0 +1,199 @@
+/* ==========================================================================
+   ShopDashboardPage Styles - Bảng điều khiển shop (F40)
+   ========================================================================== */
+
+.shop-dashboard-page {
+  padding: 40px 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text, #6b6375);
+  background: var(--bg, #fff);
+}
+
+.shop-dashboard-container {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.shop-dashboard-container h1 {
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--text-h, #08060d);
+  margin: 0;
+  letter-spacing: -0.24px;
+}
+
+/* Summary cards */
+.dashboard-summary {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.summary-card {
+  flex: 1;
+  min-width: 160px;
+  background: var(--bg, #fff);
+  border: 1px solid var(--border, #e5e4e7);
+  border-radius: 12px;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: var(--shadow, none);
+}
+
+.summary-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-h, #08060d);
+}
+
+.summary-label {
+  font-size: 13px;
+  color: var(--text, #6b6375);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+/* Orders list */
+.orders-list h2 {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text-h, #08060d);
+  margin: 0 0 16px 0;
+}
+
+.orders-list > p {
+  text-align: center;
+  color: var(--text, #6b6375);
+  font-size: 16px;
+  padding: 24px;
+}
+
+.order-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--bg, #fff);
+  border: 1px solid var(--border, #e5e4e7);
+  border-radius: 12px;
+  padding: 16px 20px;
+  box-shadow: var(--shadow, none);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.order-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+  border-color: var(--accent, #aa3bff);
+}
+
+.order-item-header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.order-item-code {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-h, #08060d);
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+}
+
+.order-item-status {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid currentColor;
+  background: rgba(0, 0, 0, 0.05);
+  white-space: nowrap;
+}
+
+.order-item-customer {
+  flex: 1;
+  font-size: 14px;
+  color: var(--text-h, #08060d);
+  margin: 0 24px;
+  min-width: 0;
+}
+
+.order-item-total {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent, #aa3bff);
+  white-space: nowrap;
+}
+
+.order-item-date {
+  font-size: 13px;
+  color: var(--text, #6b6375);
+  white-space: nowrap;
+}
+
+.order-item-link {
+  padding: 6px 14px;
+  border: 1px solid var(--border, #e5e4e7);
+  border-radius: 6px;
+  background: var(--bg, #fff);
+  color: var(--text-h, #08060d);
+  font-size: 13px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.order-item-link:hover {
+  border-color: var(--accent, #aa3bff);
+  color: var(--accent, #aa3bff);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .shop-dashboard-page {
+    padding: 24px 16px;
+  }
+
+  .dashboard-summary {
+    flex-direction: column;
+  }
+
+  .summary-card {
+    min-width: auto;
+  }
+
+  .order-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .order-item-header {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .order-item-customer {
+    margin: 8px 0;
+    width: 100%;
+  }
+
+  .order-item-total {
+    width: 100%;
+    text-align: right;
+  }
+
+  .order-item-date {
+    width: 100%;
+  }
+
+  .order-item-link {
+    align-self: flex-end;
+  }
+}

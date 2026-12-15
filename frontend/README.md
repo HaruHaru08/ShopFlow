@@ -1,0 +1,1 @@
+Status: Dev server attempt on ports 5173/5174/5175. If server alive, use 5173; otherwise, parity will be checked via Playwright diffs.

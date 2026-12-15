@@ -1,0 +1,194 @@
+# ShopFlow Backend Configuration
+# Base configuration - environment-specific overrides in application-{profile}.yml
+
+spring:
+  application:
+    name: shopflow-backend
+
+  # Jackson configuration
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    deserialization:
+      fail-on-unknown-properties: false
+    default-property-inclusion: non_null
+
+  # Servlet multipart for file uploads (F11)
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 50MB
+      file-size-threshold: 1MB
+
+  # Datasource - configured via environment variables
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:shopflow}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=utf8mb4
+    username: ${DB_USER:shopflow}
+    password: ${DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      leak-detection-threshold: 60000
+      pool-name: ShopFlowHikariPool
+
+  # JPA / Hibernate
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: true
+        use_sql_comments: true
+        highlight_sql: false
+        jdbc:
+          time_zone: UTC
+          batch_size: 20
+          fetch_size: 50
+        order_inserts: true
+        order_updates: true
+        batch_versioned_data: true
+    open-in-view: false
+
+  # Flyway migrations
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    validate-on-migrate: true
+    clean-disabled: false
+    out-of-order: false
+
+  # Security
+  security:
+    user:
+      name: admin
+      password: ${ADMIN_PASSWORD:changeme}
+
+  # Cache (Caffeine for local, Redis for distributed)
+  cache:
+    type: caffeine
+    caffeine:
+      spec: maximumSize=1000,expireAfterWrite=300s
+
+  # WebSocket for chat (F56, F57)
+  websocket:
+    path: /ws
+
+# Server
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+  compression:
+    enabled: true
+    mime-types: application/json,application/xml,text/html,text/xml,text/plain
+  forward-headers-strategy: native
+
+# Actuator / Health / Metrics
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,loggers
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: when-authorized
+      probes:
+        enabled: true
+  health:
+    db:
+      enabled: true
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+  info:
+    env:
+      enabled: true
+
+# Logging
+logging:
+  level:
+    com.shopflow: DEBUG
+    org.springframework.security: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/shopflow.log
+  logback:
+    rollingpolicy:
+      max-file-size: 100MB
+      max-history: 30
+
+# JWT Configuration
+jwt:
+  private-key: ${JWT_PRIVATE_KEY}
+  public-key: ${JWT_PUBLIC_KEY}
+  access-token-ttl-minutes: 15
+  refresh-token-ttl-days: 7
+  issuer: shopflow
+  audience: shopflow-api
+
+# CORS
+CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+
+# Scheduler
+scheduler:
+  auto-cancel:
+    interval-ms: 300000 # 5 minutes
+
+# OpenAPI / Swagger
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+  packages-to-scan: com.shopflow
+  paths-to-match: /api/**
+  default-consumes-media-type: application/json
+  default-produces-media-type: application/json
+
+# Application specific
+shopflow:
+  # Pagination defaults
+  pagination:
+    default-page-size: 20
+    max-page-size: 100
+
+  # File upload
+  upload:
+    max-file-size: 10MB
+    allowed-types: image/jpeg,image/png,image/webp
+    path: /uploads
+
+  # Order timeouts (minutes) - F30
+  order:
+    pending-timeout-minutes: 30
+    confirmed-timeout-minutes: 60
+
+  # Commission defaults
+  commission:
+    default-rate-percent: 5.0
+
+  # Rate limiting defaults (F47)
+  ratelimit:
+    auth:
+      max-requests: 10
+      window-seconds: 900 # 15 minutes
+    public-api:
+      max-requests: 100
+      window-seconds: 60
+    api:
+      max-requests: 1000
+      window-seconds: 60

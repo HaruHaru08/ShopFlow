@@ -1,0 +1,10 @@
+8. Giao diện theo vai trò
+Vai trò
+Màn hình chính
+Khách (F62)
+Trang chủ, danh sách và tìm kiếm/lọc, chi tiết sản phẩm, trang shop, giỏ hàng nhóm theo shop, checkout, đơn của tôi, sổ địa chỉ và hồ sơ, đánh giá, chat
+Chủ shop (F63)
+Đăng ký shop và trạng thái duyệt, trang chủ shop, sản phẩm và SKU, kho (phiếu nhập, kiểm kê, sổ cái), đơn hàng, khuyến mãi, báo cáo, chat, cài đặt ngân hàng và vận chuyển
+Admin (F64)
+Dashboard, quản lý shop, danh mục, người dùng, kiểm duyệt sản phẩm, đơn toàn sàn, hoa hồng, voucher sàn, kiểm duyệt đánh giá, nhật ký hoạt động
+9. Ngoài phạm vi và câu hỏi mở

@@ -1,0 +1,44 @@
+# Docker profile configuration
+# Activated with SPRING_PROFILES_ACTIVE=docker
+
+spring:
+  config:
+    activate:
+      on-profile: docker
+
+  datasource:
+    url: jdbc:mysql://mysql:3306/${DB_NAME:shopflow}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=utf8mb4
+    username: ${DB_USER:shopflow}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 20
+      connection-timeout: 30000
+
+  flyway:
+    url: jdbc:mysql://mysql:3306/${DB_NAME:shopflow}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=utf8mb4
+    user: ${DB_USER:shopflow}
+    password: ${DB_PASSWORD}
+
+# Server
+server:
+  port: 8080
+  forward-headers-strategy: native
+
+# Logging - JSON format for Docker/ELK
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: /logs/shopflow.log
+
+# Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,loggers
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true

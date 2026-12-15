@@ -1,0 +1,388 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng ký — ShopFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="2ddb2a4e3ab35a25===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-indigo': '#4F46E5',
+        'brand-violet': '#7C3AED',
+        'brand-pink': '#EC4899',
+        'brand-orange': '#F97316',
+        'brand-orange-deep': '#EA580C',
+        'primary-95': '#F2EFFF',
+        'primary-90': '#E2DFFF',
+        'primary': '#4F46E5',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E2DFFF',
+        'on-primary-container': '#1D00A5',
+        'surface': '#FFFFFF',
+        'surface-subtle': '#FCF8FF',
+        'surface-app': '#F5F6FA',
+        'surface-container-low': '#F5F2FF',
+        'surface-container': '#F0ECF9',
+        'on-surface': '#1B1B24',
+        'on-surface-variant': '#464555',
+        'outline': '#777587',
+        'outline-variant': '#C7C4D8',
+        'sidebar-bg': '#1E1B4B',
+        'sidebar-hover': '#2E2A68',
+        'on-sidebar': '#FFFFFF',
+        'on-sidebar-muted': '#C7D2FE',
+        'status-success-bg': '#DCFCE7',
+        'status-success-text': '#15803D',
+        'status-warning-bg': '#FEF3C7',
+        'status-warning-text': '#B45309',
+        'status-error-bg': '#FEE2E2',
+        'status-error-text': '#B91C1C',
+        'status-info-bg': '#DBEAFE',
+        'status-info-text': '#1D4ED8',
+        'status-neutral-bg': '#F1F5F9',
+        'status-neutral-text': '#475569',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '40px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head><body class="bg-surface-subtle text-on-surface font-body antialiased">
+
+  <main class="min-h-screen w-full grid grid-cols-1 lg:grid-cols-2">
+
+    <!-- Left Half: Vibrant Brand Gradient Panel -->
+    <section aria-label="Quyền lợi thành viên ShopFlow" class="relative overflow-hidden bg-gradient-to-br from-brand-indigo via-brand-violet to-brand-pink text-on-primary p-gutter-xl lg:p-page-margin flex flex-col justify-between min-h-96 lg:min-h-screen">
+      <!-- Abstract Floating Shapes -->
+      <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
+        <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-on-primary/10"></div>
+        <div class="absolute top-1/3 -left-20 w-72 h-72 rounded-full bg-on-primary/10"></div>
+        <div class="absolute bottom-12 right-12 w-40 h-40 rounded-full border-2 border-on-primary/20"></div>
+        <div class="absolute top-28 right-24 w-16 h-16 rounded-lg rotate-12 bg-on-primary/15"></div>
+        <div class="absolute top-1/2 right-16 w-8 h-8 rounded-full bg-brand-orange/35"></div>
+      </div>
+
+      <!-- Subtle bottom scrim for crisp text legibility -->
+      <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-on-surface/30 to-transparent"></div>
+
+      <!-- Top-Left ShopFlow Logo -->
+      <header class="relative z-10 flex items-center gap-gutter-sm">
+        <div class="w-10 h-10 rounded-md bg-on-primary/20 border border-on-primary/25 flex items-center justify-center shadow-sm">
+          <svg class="w-6 h-6 text-on-primary" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 7H18L19 19C19 20.1 18.1 21 17 21H7C5.9 21 5 20.1 5 19L6 7Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M9 7V6C9 4.34 10.34 3 12 3C13.66 3 15 4.34 15 6V7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M9.5 13.5L11.5 15.5L15 11.5" stroke="#FDBA74" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </div>
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-primary tracking-tight">ShopFlow</span>
+      </header>
+
+      <!-- Center Shopping Bag & Package Illustration -->
+      <div class="relative z-10 my-gutter-lg flex items-center justify-center">
+        <svg class="w-full max-w-xs h-auto drop-shadow-2xl" viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minh họa mua sắm và ưu đãi ShopFlow">
+          <circle cx="200" cy="155" r="115" fill="#FFFFFF" fill-opacity="0.12"></circle>
+          <circle cx="200" cy="155" r="86" fill="#FFFFFF" fill-opacity="0.10" stroke="#FFFFFF" stroke-opacity="0.22" stroke-dasharray="6 6"></circle>
+
+          <!-- Floating sparkles -->
+          <circle cx="82" cy="86" r="9" fill="#FDBA74" fill-opacity="0.85"></circle>
+          <rect x="304" y="64" width="20" height="20" rx="6" transform="rotate(18 304 64)" fill="#FFFFFF" fill-opacity="0.28"></rect>
+          <path d="M320 206L325 218L337 223L325 228L320 240L315 228L303 223L315 218L320 206Z" fill="#FDE68A"></path>
+
+          <!-- Gift Voucher Card (Back-Left) -->
+          <g transform="translate(76, 86) rotate(-8)">
+            <rect x="0" y="0" width="136" height="84" rx="14" fill="#FFFFFF"></rect>
+            <rect x="14" y="16" width="44" height="16" rx="8" fill="#E2DFFF"></rect>
+            <rect x="14" y="42" width="88" height="10" rx="5" fill="#4F46E5"></rect>
+            <rect x="14" y="58" width="60" height="8" rx="4" fill="#C7C4D8"></rect>
+            <circle cx="110" cy="24" r="10" fill="#EC4899"></circle>
+          </g>
+
+          <!-- Shopping Bag (Center) -->
+          <g transform="translate(152, 62)">
+            <path d="M38 38V22C38 11.5 46.5 3 57 3C67.5 3 76 11.5 76 22V38" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"></path>
+            <path d="M12 38H102L112 162C113 173 104.5 182 93.5 182H20.5C9.5 182 1 173 2 162L12 38Z" fill="#FFFFFF"></path>
+            <path d="M88 38H102L112 162C113 173 104.5 182 93.5 182H80L88 38Z" fill="#E2DFFF"></path>
+            <rect x="28" y="78" width="58" height="58" rx="14" fill="#F5F2FF"></rect>
+            <path d="M44 107L53 116L70 98" stroke="#4F46E5" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"></path>
+          </g>
+
+          <!-- Delivery Package (Front-Right) -->
+          <g transform="translate(216, 144)">
+            <rect x="6" y="16" width="96" height="88" rx="14" fill="#F97316"></rect>
+            <path d="M74 16H88C95.7 16 102 22.3 102 30V90C102 97.7 95.7 104 88 104H74V16Z" fill="#EA580C"></path>
+            <rect x="0" y="8" width="108" height="20" rx="7" fill="#FB923C"></rect>
+            <rect x="44" y="8" width="20" height="96" fill="#FFEDD5"></rect>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Bottom-Left Headline & Three Benefit Bullets -->
+      <div class="relative z-10 flex flex-col gap-gutter-lg max-w-lg">
+        <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile lg:text-display-lg text-on-primary text-balance">
+          Tạo tài khoản, mở ra ưu đãi
+        </h1>
+
+        <ul class="flex flex-col gap-gutter-md">
+          <li class="flex items-center gap-gutter-md">
+            <span class="w-10 h-10 shrink-0 rounded-md bg-on-primary/15 border border-on-primary/20 flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-md text-on-primary" aria-hidden="true">local_shipping</span>
+            </span>
+            <span data-design-text-token="body-lg" class="font-body text-body-lg text-on-primary">
+              Theo dõi đơn hàng theo thời gian thực
+            </span>
+          </li>
+          <li class="flex items-center gap-gutter-md">
+            <span class="w-10 h-10 shrink-0 rounded-md bg-on-primary/15 border border-on-primary/20 flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-md text-on-primary" aria-hidden="true">location_on</span>
+            </span>
+            <span data-design-text-token="body-lg" class="font-body text-body-lg text-on-primary">
+              Lưu địa chỉ giao hàng
+            </span>
+          </li>
+          <li class="flex items-center gap-gutter-md">
+            <span class="w-10 h-10 shrink-0 rounded-md bg-on-primary/15 border border-on-primary/20 flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-md text-on-primary" aria-hidden="true">confirmation_number</span>
+            </span>
+            <span data-design-text-token="body-lg" class="font-body text-body-lg text-on-primary">
+              Nhận mã giảm giá độc quyền
+            </span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Right Half: Centered White Register Card -->
+    <section aria-label="Biểu mẫu đăng ký" class="flex items-center justify-center p-gutter-lg lg:p-page-margin bg-surface-subtle">
+      <div class="w-full max-w-md bg-surface rounded-lg p-gutter-xl shadow-xl shadow-primary/10 border border-outline-variant/50 flex flex-col gap-gutter-md">
+
+        <!-- Card Header -->
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface text-balance">
+            Tạo tài khoản mới
+          </h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+            Chỉ mất chưa đến 1 phút
+          </p>
+        </div>
+
+        <!-- Register Form -->
+        <form id="register-form" class="flex flex-col gap-gutter-md" onsubmit="event.preventDefault();">
+
+          <!-- Full Name -->
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Họ và tên</span>
+            <input type="text" name="full_name" autocomplete="name" placeholder="Nguyễn Minh Anh" class="w-full px-gutter-md py-gutter-sm rounded-md bg-surface text-on-surface placeholder:text-on-surface-variant/60 border border-outline-variant font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors transition-shadow duration-state-change ease-state-change">
+          </label>
+
+          <!-- Email or Phone (with example inline validation error state) -->
+          <label data-component-id="input-field-error" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Email hoặc số điện thoại</span>
+            <input type="text" name="identifier" autocomplete="username" value="minhanh@shopflow" placeholder="ban@example.com hoặc 0912 345 678" aria-invalid="true" aria-describedby="register-identifier-error" class="w-full px-gutter-md py-gutter-sm rounded-md bg-surface text-on-surface placeholder:text-on-surface-variant/60 border border-error font-body text-body-md focus:outline-none focus:border-error focus:ring-2 focus:ring-error/20 transition-colors transition-shadow duration-state-change ease-state-change">
+            <span id="register-identifier-error" role="alert" data-design-text-token="body-sm" class="inline-flex items-center gap-gutter-xs font-body text-body-sm text-error">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">error</span>
+              Vui lòng nhập email hoặc số điện thoại hợp lệ
+            </span>
+          </label>
+
+          <!-- Password + Strength Indicator Bar -->
+          <div data-component-id="input-field-password" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-gutter-xs">
+            <label for="register-password" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Mật khẩu</label>
+            <div class="relative flex items-center">
+              <input id="register-password" type="password" name="password" autocomplete="new-password" value="ShopFlow@2026" placeholder="Tối thiểu 8 ký tự" class="w-full pl-gutter-md pr-12 py-gutter-sm rounded-md bg-surface text-on-surface placeholder:text-on-surface-variant/60 border border-outline-variant font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors transition-shadow duration-state-change ease-state-change">
+              <button id="toggle-register-password" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Hiện mật khẩu" aria-pressed="false" class="absolute right-1.5 inline-flex items-center justify-center w-9 h-9 rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+                <span id="toggle-register-password-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+
+            <!-- Password Strength Indicator Bar -->
+            <div class="flex flex-col gap-gutter-xs pt-gutter-xs" aria-live="polite">
+              <div class="grid grid-cols-4 gap-gutter-xs">
+                <div id="strength-bar-1" class="h-1 rounded-full bg-primary transition-colors duration-state-change"></div>
+                <div id="strength-bar-2" class="h-1 rounded-full bg-primary transition-colors duration-state-change"></div>
+                <div id="strength-bar-3" class="h-1 rounded-full bg-primary transition-colors duration-state-change"></div>
+                <div id="strength-bar-4" class="h-1 rounded-full bg-outline-variant/40 transition-colors duration-state-change"></div>
+              </div>
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Độ mạnh mật khẩu</span>
+                <span id="strength-label" data-design-text-token="label-sm" class="font-label text-label-sm text-primary">Khá mạnh</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Confirm Password -->
+          <div data-component-id="input-field-password" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-gutter-xs">
+            <label for="confirm-password" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Nhập lại mật khẩu</label>
+            <div class="relative flex items-center">
+              <input id="confirm-password" type="password" name="confirm_password" autocomplete="new-password" placeholder="Nhập lại mật khẩu của bạn" class="w-full pl-gutter-md pr-12 py-gutter-sm rounded-md bg-surface text-on-surface placeholder:text-on-surface-variant/60 border border-outline-variant font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors transition-shadow duration-state-change ease-state-change">
+              <button id="toggle-confirm-password" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Hiện mật khẩu xác nhận" aria-pressed="false" class="absolute right-1.5 inline-flex items-center justify-center w-9 h-9 rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+                <span id="toggle-confirm-password-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Terms & Privacy Checkbox -->
+          <label data-component-id="checkbox-standard" data-component-type="checkbox" data-component-variant="standard" class="inline-flex items-start gap-gutter-sm cursor-pointer select-none pt-gutter-xs">
+            <input type="checkbox" name="terms" value="accepted" class="mt-0.5 w-4 h-4 rounded-sm border-outline-variant text-primary focus:ring-2 focus:ring-primary/30 focus:ring-offset-0 transition-colors duration-state-change ease-state-change cursor-pointer">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+              Tôi đồng ý với
+              <a href="#dieu-khoan" class="text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">Điều khoản sử dụng</a>
+              và
+              <a href="#bao-mat" class="text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">Chính sách bảo mật</a>
+            </span>
+          </label>
+
+          <!-- Primary Orange Gradient Submit Button -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-md bg-gradient-to-r from-brand-orange to-brand-orange-deep text-on-surface font-label text-label-lg shadow-md hover:shadow-lg hover:brightness-105 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-transform transition-shadow duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">Đăng ký</span>
+          </button>
+
+        </form>
+
+        <!-- Divider -->
+        <div class="relative flex items-center py-gutter-xs">
+          <div class="flex-grow border-t border-outline-variant"></div>
+          <span data-design-text-token="body-sm" class="px-gutter-md font-body text-body-sm text-on-surface-variant bg-surface">
+            hoặc
+          </span>
+          <div class="flex-grow border-t border-outline-variant"></div>
+        </div>
+
+        <!-- Google Sign-Up Button -->
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-md bg-surface text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-low hover:border-outline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.55-.2-2.27H12v4.51h6.44c-.28 1.48-1.12 2.74-2.38 3.58v2.98h3.85c2.25-2.07 3.58-5.13 3.58-8.8z"></path>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.85-2.98c-1.07.72-2.44 1.15-4.08 1.15-3.14 0-5.8-2.12-6.75-4.97H1.28v3.08C3.25 21.28 7.31 24 12 24z"></path>
+            <path fill="#FBBC05" d="M5.25 14.29c-.24-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.63H1.28C.47 8.24 0 10.07 0 12s.47 3.76 1.28 5.37l3.97-3.08z"></path>
+            <path fill="#EA4335" d="M12 4.74c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.94 1.19 15.23 0 12 0 7.31 0 3.25 2.72 1.28 6.63l3.97 3.08c.95-2.85 3.61-4.97 6.75-4.97z"></path>
+          </svg>
+          <span data-design-text-token="label-lg">Đăng ký với Google</span>
+        </button>
+
+        <!-- Footer Login Link -->
+        <p data-design-text-token="body-md" class="text-center font-body text-body-md text-on-surface-variant">
+          Đã có tài khoản?
+          <a href="#dang-nhap" data-design-text-token="label-md" class="font-label text-label-md text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+            Đăng nhập
+          </a>
+        </p>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      function setupToggle(btnId, inputId, iconId, showLabel, hideLabel) {
+        var btn = document.getElementById(btnId);
+        var input = document.getElementById(inputId);
+        var icon = document.getElementById(iconId);
+        if (!btn || !input || !icon) return;
+        btn.addEventListener('click', function () {
+          var isHidden = input.type === 'password';
+          input.type = isHidden ? 'text' : 'password';
+          icon.textContent = isHidden ? 'visibility_off' : 'visibility';
+          btn.setAttribute('aria-label', isHidden ? hideLabel : showLabel);
+          btn.setAttribute('aria-pressed', isHidden ? 'true' : 'false');
+        });
+      }
+
+      setupToggle('toggle-register-password', 'register-password', 'toggle-register-password-icon', 'Hiện mật khẩu', 'Ẩn mật khẩu');
+      setupToggle('toggle-confirm-password', 'confirm-password', 'toggle-confirm-password-icon', 'Hiện mật khẩu xác nhận', 'Ẩn mật khẩu xác nhận');
+
+      var pwInput = document.getElementById('register-password');
+      var bars = [
+        document.getElementById('strength-bar-1'),
+        document.getElementById('strength-bar-2'),
+        document.getElementById('strength-bar-3'),
+        document.getElementById('strength-bar-4')
+      ];
+      var strengthLabel = document.getElementById('strength-label');
+
+      if (pwInput && strengthLabel) {
+        pwInput.addEventListener('input', function () {
+          var val = pwInput.value || '';
+          var score = 0;
+          if (val.length >= 6) score++;
+          if (val.length >= 10) score++;
+          if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score++;
+          if (/[0-9]/.test(val) || /[^A-Za-z0-9]/.test(val)) score++;
+
+          var labels = ['Yếu', 'Yếu', 'Trung bình', 'Khá mạnh', 'Rất mạnh'];
+          var activeClass = score <= 1 ? 'bg-error' : (score === 2 ? 'bg-brand-orange' : 'bg-primary');
+          var textClass = score <= 1 ? 'text-error' : (score === 2 ? 'text-on-surface-variant' : 'text-primary');
+
+          bars.forEach(function (bar, idx) {
+            if (!bar) return;
+            bar.className = 'h-1.5 rounded-full transition-colors duration-state-change ' + (idx < score ? activeClass : 'bg-outline-variant/40');
+          });
+          strengthLabel.textContent = val.length === 0 ? 'Chưa nhập' : labels[score];
+          strengthLabel.className = 'font-label text-label-sm ' + (val.length === 0 ? 'text-on-surface-variant' : textClass);
+        });
+      }
+    })();
+  </script>
+
+
+
+
+
+</body></html>
