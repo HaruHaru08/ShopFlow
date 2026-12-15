@@ -39,12 +39,15 @@ public class User extends BaseEntity implements UserDetails {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
+    @Builder.Default
     private UserStatus status = UserStatus.ACTIVE;
 
     @Column(name = "email_verified", nullable = false)
+    @Builder.Default
     private Boolean emailVerified = false;
 
     @Column(name = "phone_verified", nullable = false)
+    @Builder.Default
     private Boolean phoneVerified = false;
 
     @Column(name = "last_login_at")

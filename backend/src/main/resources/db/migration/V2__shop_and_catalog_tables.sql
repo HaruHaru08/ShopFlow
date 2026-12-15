@@ -126,7 +126,7 @@ CREATE TABLE product_attribute (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     product_id BIGINT NOT NULL,
     name VARCHAR(100) NOT NULL, -- Màu, Size, Dung lượng
-    values JSON NOT NULL, -- ["Đỏ", "Xanh", "Vàng"] hoặc ["S", "M", "L", "XL"]
+    `values` JSON NOT NULL, -- ["Đỏ", "Xanh", "Vàng"] hoặc ["S", "M", "L", "XL"]
     display_order INT NOT NULL DEFAULT 0,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (product_id) REFERENCES product(id) ON DELETE CASCADE

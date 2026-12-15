@@ -4,20 +4,18 @@ import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
-import java.security.interfaces.RSAPrivateKey;
-import java.security.interfaces.RSAPublicKey;
-
 /**
  * JWT configuration properties.
- * Keys loaded from environment variables (PEM format).
+ * Keys are PEM strings from environment variables (Spring Boot không bind được
+ * PEM trực tiếp sang RSAPrivateKey/RSAPublicKey) — JwtTokenProvider parse trong init().
  */
 @Component
 @ConfigurationProperties(prefix = "jwt")
 @Data
 public class JwtProperties {
 
-    private RSAPrivateKey privateKey;
-    private RSAPublicKey publicKey;
+    private String privateKey;
+    private String publicKey;
     private long accessTokenTtlMinutes = 15;
     private long refreshTokenTtlDays = 7;
     private String issuer = "shopflow";

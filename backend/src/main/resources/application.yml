@@ -82,8 +82,7 @@ spring:
 # Server
 server:
   port: 8080
-  servlet:
-    context-path: /api
+  # Không đặt context-path: controllers đã khai /api/v1/... đầy đủ trong @RequestMapping
   compression:
     enabled: true
     mime-types: application/json,application/xml,text/html,text/xml,text/plain
@@ -138,10 +137,7 @@ jwt:
   issuer: shopflow
   audience: shopflow-api
 
-# CORS
-CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
-
-# Scheduler
+# CORS: đọc từ env CORS_ALLOWED_ORIGINS (WebConfig @Value có default localhost:5173)
 scheduler:
   auto-cancel:
     interval-ms: 300000 # 5 minutes

@@ -61,19 +61,19 @@ public class SecurityConfig {
                 // Authorize requests
                 .authorizeHttpRequests(auth -> auth
                         // Public endpoints
-                        .requestMatchers("/api/auth/**").permitAll()
-                        .requestMatchers("/api/public/**").permitAll()
+                        .requestMatchers("/api/v1/auth/**").permitAll()
+                        .requestMatchers("/api/v1/public/**").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/info", "/actuator/prometheus").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
 
                         // Admin only
-                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
 
                         // Seller endpoints (SELLER or ADMIN)
-                        .requestMatchers("/api/seller/**").hasAnyRole("SELLER", "ADMIN")
+                        .requestMatchers("/api/v1/seller/**").hasAnyRole("SELLER", "ADMIN")
 
                         // Customer endpoints (authenticated users)
-                        .requestMatchers("/api/customer/**").hasAnyRole("CUSTOMER", "SELLER", "ADMIN")
+                        .requestMatchers("/api/v1/customer/**").hasAnyRole("CUSTOMER", "SELLER", "ADMIN")
 
                         // WebSocket for chat (F56, F57)
                         .requestMatchers("/ws/**").authenticated()

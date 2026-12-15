@@ -4,8 +4,10 @@ import com.shopflow.account.dto.AuthDtos;
 import com.shopflow.account.service.AccountService;
 import com.shopflow.common.annotation.CurrentUser;
 import com.shopflow.common.dto.ApiResponse;
+import com.shopflow.security.CookieSupport;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,18 +18,24 @@ public class AuthController {
 
     private final AccountService accountService;
 
-    // TODO F01: POST /api/v1/auth/register
+    // F01: POST /api/v1/auth/register
     @PostMapping("/register")
     public ResponseEntity<ApiResponse<AuthDtos.RegisterResponse>> register(
             @Valid @RequestBody AuthDtos.RegisterRequest request) {
         return ResponseEntity.ok(ApiResponse.success(accountService.register(request)));
     }
 
-    // TODO F02: POST /api/v1/auth/login
+    // F02: POST /api/v1/auth/login — refresh token đi vào httpOnly cookie, KHÔNG trả trong body
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<AuthDtos.LoginResponse>> login(
             @Valid @RequestBody AuthDtos.LoginRequest request) {
-        return ResponseEntity.ok(ApiResponse.success(accountService.login(request)));
+        AuthDtos.LoginResponse response = accountService.login(request);
+        long ttlDays = Boolean.TRUE.equals(request.getRememberMe()) ? 30 : 7;
+        var cookie = CookieSupport.buildRefreshCookie(response.getRefreshToken(), ttlDays);
+        response.setRefreshToken(null);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, cookie.toString())
+                .body(ApiResponse.success(response));
     }
 
     // TODO F02: POST /api/v1/auth/refresh

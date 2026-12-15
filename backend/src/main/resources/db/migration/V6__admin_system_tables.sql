@@ -5,17 +5,21 @@
 -- 1. admin_action_log (F44, F45, F46) - nhật ký hành động admin
 CREATE TABLE admin_action_log (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    admin_id BIGINT NOT NULL,
+    actor_id BIGINT NOT NULL,
+    actor_role VARCHAR(20),
+    shop_id BIGINT NULL,
     action VARCHAR(100) NOT NULL, -- USER_BAN, SHOP_SUSPEND, ORDER_FORCE_CANCEL, etc.
-    target_type VARCHAR(50), -- USER, SHOP, ORDER, PRODUCT
-    target_id BIGINT,
+    entity_type VARCHAR(50), -- USER, SHOP, ORDER, PRODUCT
+    entity_id BIGINT,
+    old_value TEXT,
+    new_value TEXT,
     reason VARCHAR(500),
     metadata JSON,
     ip_address VARCHAR(45),
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (admin_id) REFERENCES app_user(id) ON DELETE RESTRICT,
-    INDEX idx_admin_log_admin_time (admin_id, created_at),
-    INDEX idx_admin_log_target (target_type, target_id)
+    FOREIGN KEY (actor_id) REFERENCES app_user(id) ON DELETE RESTRICT,
+    INDEX idx_admin_log_admin_time (actor_id, created_at),
+    INDEX idx_admin_log_target (entity_type, entity_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 2. rate_limit_bucket (F47) - token bucket cho rate limiting

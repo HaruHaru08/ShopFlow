@@ -5,7 +5,6 @@ import io.jsonwebtoken.Jws;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import com.shopflow.security.user.UserPrincipal;
-import io.jsonwebtoken.security.Keys;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -15,10 +14,13 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.stereotype.Component;
 
-import java.security.Key;
+import java.security.KeyFactory;
+import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
+import java.security.spec.PKCS8EncodedKeySpec;
+import java.security.spec.X509EncodedKeySpec;
 import java.time.Instant;
-import java.util.Collection;
+import java.util.Base64;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -35,20 +37,41 @@ public class JwtTokenProvider {
 
     private final JwtProperties properties;
 
-    private Key signKey;
-    private Key verifyKey;
+    private RSAPrivateKey signKey;
+    private RSAPublicKey verifyKey;
 
     @PostConstruct
     public void init() {
-        this.signKey = Keys.hmacShaKeyFor(
-            properties.getPrivateKey().getEncoded()
-        );
-        this.verifyKey = Keys.hmacShaKeyFor(
-            properties.getPublicKey().getEncoded()
-        );
-        // For RS256, use:
-        // this.signKey = properties.getPrivateKey();
-        // this.verifyKey = properties.getPublicKey();
+        this.signKey = parsePrivateKey(properties.getPrivateKey());
+        this.verifyKey = parsePublicKey(properties.getPublicKey());
+    }
+
+    private static RSAPrivateKey parsePrivateKey(String pem) {
+        try {
+            String base64 = pem
+                    .replace("-----BEGIN PRIVATE KEY-----", "")
+                    .replace("-----END PRIVATE KEY-----", "")
+                    .replaceAll("\\s", "");
+            byte[] der = Base64.getDecoder().decode(base64);
+            return (RSAPrivateKey) KeyFactory.getInstance("RSA")
+                    .generatePrivate(new PKCS8EncodedKeySpec(der));
+        } catch (Exception e) {
+            throw new IllegalStateException("Không đọc được JWT_PRIVATE_KEY (PEM PKCS#8)", e);
+        }
+    }
+
+    private static RSAPublicKey parsePublicKey(String pem) {
+        try {
+            String base64 = pem
+                    .replace("-----BEGIN PUBLIC KEY-----", "")
+                    .replace("-----END PUBLIC KEY-----", "")
+                    .replaceAll("\\s", "");
+            byte[] der = Base64.getDecoder().decode(base64);
+            return (RSAPublicKey) KeyFactory.getInstance("RSA")
+                    .generatePublic(new X509EncodedKeySpec(der));
+        } catch (Exception e) {
+            throw new IllegalStateException("Không đọc được JWT_PUBLIC_KEY (PEM X.509)", e);
+        }
     }
 
     /**
@@ -75,30 +98,11 @@ public class JwtTokenProvider {
     }
 
     /**
-     * Generate refresh token for authenticated user.
-     * Refresh token is stored in DB with user_id, token_hash, expiry.
-     */
-    public String generateRefreshToken(Long userId) {
-        Instant now = Instant.now();
-        Instant expiry = now.plusSeconds(properties.getRefreshTokenTtlDays() * 24 * 3600);
-
-        return Jwts.builder()
-                .subject(userId.toString())
-                .claim("type", "refresh")
-                .issuer(properties.getIssuer())
-                .audience().add(properties.getAudience()).and()
-                .issuedAt(Date.from(now))
-                .expiration(Date.from(expiry))
-                .signWith(signKey, io.jsonwebtoken.SignatureAlgorithm.RS256)
-                .compact();
-    }
-
-    /**
      * Validate token and return claims.
      */
     public Jws<Claims> validateToken(String token) {
         return Jwts.parser()
-                .verifyWith((RSAPublicKey) verifyKey)
+                .verifyWith(verifyKey)
                 .requireIssuer(properties.getIssuer())
                 .requireAudience(properties.getAudience())
                 .build()
@@ -133,7 +137,7 @@ public class JwtTokenProvider {
     public Long getUserIdFromToken(String token) {
         try {
             Claims claims = Jwts.parser()
-                    .verifyWith((RSAPublicKey) verifyKey)
+                    .verifyWith(verifyKey)
                     .build()
                     .parseSignedClaims(token)
                     .getPayload();

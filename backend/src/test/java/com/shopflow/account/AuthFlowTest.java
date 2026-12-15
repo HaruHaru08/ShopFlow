@@ -1,0 +1,94 @@
+package com.shopflow.account;
+
+import com.shopflow.account.entity.Role;
+import com.shopflow.account.entity.User;
+import com.shopflow.account.repository.RoleRepository;
+import com.shopflow.account.repository.UserRepository;
+import com.shopflow.support.AbstractIntegrationTest;
+import org.hamcrest.Matchers;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+import java.util.Set;
+
+import static org.hamcrest.Matchers.allOf;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.emptyOrNullString;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/**
+ * Task 1 - Nghiệp vụ đăng ký / đăng nhập (F01, F02).
+ */
+class AuthFlowTest extends AbstractIntegrationTest {
+
+    private static final String PASSWORD = "password123";
+
+    @Autowired
+    UserRepository userRepository;
+    @Autowired
+    RoleRepository roleRepository;
+    @Autowired
+    PasswordEncoder passwordEncoder;
+
+    private void seedUser(String email) {
+        Role customer = roleRepository.findByCode("CUSTOMER").orElseThrow();
+        userRepository.save(User.builder()
+                .email(email)
+                .passwordHash(passwordEncoder.encode(PASSWORD))
+                .fullName("Tester")
+                .status(com.shopflow.account.entity.UserStatus.ACTIVE)
+                .roles(Set.of(customer))
+                .build());
+    }
+
+    @Test
+    void register_ok_200() throws Exception {
+        postJson("/api/v1/auth/register", """
+                {"email":"register-ok@test.vn","password":"%s","fullName":"An"}""".formatted(PASSWORD))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.userId").isNotEmpty())
+                .andExpect(jsonPath("$.data.email").value("register-ok@test.vn"));
+    }
+
+    @Test
+    void register_duplicate_email_409() throws Exception {
+        String body = """
+                {"email":"register-dup@test.vn","password":"%s","fullName":"An"}""".formatted(PASSWORD);
+        postJson("/api/v1/auth/register", body).andExpect(status().isOk());
+        postJson("/api/v1/auth/register", body)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("EMAIL_OR_PHONE_ALREADY_REGISTERED"));
+    }
+
+    @Test
+    void login_ok_sets_httponly_cookie() throws Exception {
+        seedUser("login-ok@test.vn");
+        postJson("/api/v1/auth/login", """
+                {"email":"login-ok@test.vn","password":"%s"}""".formatted(PASSWORD))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.accessToken").value(not(emptyOrNullString())))
+                .andExpect(jsonPath("$.data.expiresIn").isNumber())
+                .andExpect(jsonPath("$.data.user.email").value("login-ok@test.vn"))
+                .andExpect(jsonPath("$.data.user.roles", hasSize(1)))
+                .andExpect(jsonPath("$.data.user.roles[0]").value("CUSTOMER"))
+                .andExpect(header().stringValues("Set-Cookie",
+                        Matchers.hasItem(allOf(
+                                containsString("refresh_token="),
+                                containsString("HttpOnly")))));
+    }
+
+    @Test
+    void login_wrong_password_401() throws Exception {
+        seedUser("login-wrong@test.vn");
+        postJson("/api/v1/auth/login", """
+                {"email":"login-wrong@test.vn","password":"wrong-password"}""")
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("INVALID_CREDENTIALS"));
+    }
+}
