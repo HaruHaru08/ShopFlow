@@ -130,7 +130,15 @@ public class AccountService {
     @Transactional
     public RefreshResult refresh(String rawToken) {
         RefreshTokenService.Rotated rotated = refreshTokenService.rotate(rawToken);
-        User user = rotated.user();
+        // rotate() chạy trong tx REQUIRES_NEW đã commit -> user trả về detached (roles lazy),
+        // nạp lại trong tx hiện tại để đọc status + roles
+        User user = userRepository.findById(rotated.user().getId())
+                .orElseThrow(() -> new BusinessException(ErrorCode.INVALID_CREDENTIALS,
+                        "Phiên đăng nhập không hợp lệ, vui lòng đăng nhập lại"));
+        // Bị ban SAU khi token đã cấp: refresh phải từ chối, không cấp access token mới
+        if (user.getStatus() == com.shopflow.account.entity.UserStatus.BANNED) {
+            throw new BusinessException(ErrorCode.ACCOUNT_LOCKED, "Tài khoản đã bị khóa");
+        }
         UsernamePasswordAuthenticationToken auth =
                 // Principal là user id: JwtTokenProvider.getAuthentication parse subject thành Long (lỗi 401 e2e nếu subject là email).
                 new UsernamePasswordAuthenticationToken(String.valueOf(user.getId()), null, user.getAuthorities());

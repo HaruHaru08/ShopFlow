@@ -110,6 +110,25 @@ class GoogleTokenVerifierTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void same_kid_key_rotation_replaces_cached_key() {
+        KeyPair oldPair = googleKeyPair();
+        KeyPair newPair = googleKeyPair();
+        java.util.concurrent.atomic.AtomicReference<KeyPair> current = new java.util.concurrent.atomic.AtomicReference<>(oldPair);
+        GoogleTokenVerifier verifier = verifier(oldPair, kid -> jwksJson(current.get()));
+
+        // Lần đầu: JWKS trả key cũ -> cache chứa key cũ, verify OK
+        String oldToken = idToken(oldPair, ISSUER, CLIENT_ID, Instant.now().plusSeconds(600), KID);
+        verifier.verify(oldToken);
+
+        // Google xoay key nhưng GIỮ nguyên kid (JWKS spec cho phép)
+        current.set(newPair);
+        String newToken = idToken(newPair, ISSUER, CLIENT_ID, Instant.now().plusSeconds(600), KID);
+
+        // Key trong cache phải được cập nhật theo JWKS -> token mới xác minh OK
+        assertThat(verifier.verify(newToken).email()).isEqualTo("gg@example.com");
+    }
+
+    @Test
     void unknown_kid_refetches_once_then_400() {
         KeyPair pair = googleKeyPair();
         int[] fetchCount = {0};

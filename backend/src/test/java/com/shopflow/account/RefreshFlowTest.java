@@ -2,6 +2,7 @@ package com.shopflow.account;
 
 import com.shopflow.account.entity.Role;
 import com.shopflow.account.entity.User;
+import com.shopflow.account.entity.UserStatus;
 import com.shopflow.account.repository.RefreshTokenRepository;
 import com.shopflow.account.repository.RoleRepository;
 import com.shopflow.account.repository.UserRepository;
@@ -73,18 +74,54 @@ class RefreshFlowTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void refresh_reuse_old_token_401_revokes_chain() throws Exception {
-        String oldToken = loginAndGetRefreshCookie("reuse@test.vn");
+    void refresh_reuse_within_grace_window_keeps_new_token_alive() throws Exception {
+        String oldToken = loginAndGetRefreshCookie("grace@test.vn");
         MvcResult first = refreshWith(oldToken)
                 .andExpect(status().isOk())
                 .andReturn();
         String newToken = first.getResponse().getCookie("refresh_token").getValue();
 
-        // Dùng lại token cũ sau rotation -> 401 (dấu hiệu đánh cắp)
+        // Hai tab refresh đồng thời: tab sau dùng token cũ ngay sau rotation -> 401
+        // nhưng KHÔNG revoke chuỗi (đây là race hợp lệ, không phải đánh cắp)
         refreshWith(oldToken).andExpect(status().isUnauthorized());
 
-        // Cả chuỗi bị revoke: token mới nhất (chưa dùng) cũng 401
+        // Token mới của tab đã rotate vẫn còn sống
+        refreshWith(newToken).andExpect(status().isOk());
+    }
+
+    @Test
+    void refresh_reuse_after_grace_window_revokes_chain() throws Exception {
+        String oldToken = loginAndGetRefreshCookie("grace-expired@test.vn");
+        MvcResult first = refreshWith(oldToken)
+                .andExpect(status().isOk())
+                .andReturn();
+        String newToken = first.getResponse().getCookie("refresh_token").getValue();
+
+        // Đưa revoked_at của token cũ về quá khứ (hơn grace window 30s)
+        refreshTokenRepository.findAll().forEach(rt -> {
+            if (rt.getTokenHash().equals(com.shopflow.account.service.AccountService.sha256Hex(oldToken))) {
+                rt.setRevokedAt(LocalDateTime.now().minusSeconds(120));
+                refreshTokenRepository.save(rt);
+            }
+        });
+
+        // Dùng lại token cũ ngoài grace window -> 401 + revoke cả chuỗi (dấu hiệu đánh cắp)
+        refreshWith(oldToken).andExpect(status().isUnauthorized());
         refreshWith(newToken).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void refresh_rejected_when_user_banned_401() throws Exception {
+        String token = loginAndGetRefreshCookie("banned-refresh@test.vn");
+        // Admin ban user SAU khi token đã cấp
+        userRepository.findAll().forEach(u -> {
+            if ("banned-refresh@test.vn".equals(u.getEmail())) {
+                u.setStatus(UserStatus.BANNED);
+                userRepository.save(u);
+            }
+        });
+        // Refresh phải từ chối (403 = ErrorCode.ACCOUNT_LOCKED): người bị ban không được cấp token mới
+        refreshWith(token).andExpect(status().isForbidden());
     }
 
     @Test

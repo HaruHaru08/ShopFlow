@@ -53,6 +53,9 @@ public class AdminSeeder implements ApplicationRunner {
             log.info("AdminSeeder: bỏ qua (đã có ADMIN)");
             return;
         }
+        if (password.length() < 8) {
+            throw new IllegalStateException("SEED_ADMIN_PASSWORD quá yếu: tối thiểu 8 ký tự");
+        }
         Role admin = roleRepository.findByCode("ADMIN")
                 .orElseThrow(() -> new IllegalStateException("Thiếu role ADMIN trong database"));
         User adminUser = User.builder()

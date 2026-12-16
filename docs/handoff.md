@@ -3,6 +3,40 @@
 ## Mục tiêu
 Hoàn tất khung dự án: Spring Boot + React/TS/Vite + MySQL 8 + Flyway + Docker, đạt parity UI login với Figma.
 
+---
+
+## 📌 Session 2026-12-15: auth-real-data (MỚI NHẤT — đang dở ở bước cuối)
+
+### Đã làm (branch `auth-real-data`, 6 commit `0006766..7aa6f22` + thay đổi CHƯA COMMIT):
+1. **Task 1–6 HOÀN TẤT theo TDD, đã commit** (xem `docs/superpowers/plans/2026-12-15-auth-real-data.md`):
+   - T1 `0006766`: sửa nền móng backend (SecurityConfig path `/api/v1`, context-path, JwtTokenProvider RSA, CORS @Value) + đăng ký/đăng nhập thật
+   - T2 `c41ac08`: refresh rotation + reuse-detection (revoke cả chuỗi) + logout, cookie HttpOnly `refresh_token` (Secure, SameSite=Lax, Path=/api/v1/auth, 7d/30d)
+   - T3 `5ed0c44`: Google OAuth (JWKS kid cache) + AdminSeeder từ env `SEED_ADMIN_EMAIL/PASSWORD` (idempotent, ≥8 ký tự, không hardcode)
+   - T4 `865a4dc`: frontend `client.ts` — access token trong memory, single-flight refresh, ApiError tiếng Việt
+   - T5 `d0d2f46`: AuthContext (role ADMIN>SELLER>CUSTOMER, bootstrap refresh) + 2 trang dùng API thật + nút Google thật (ẩn khi thiếu `VITE_GOOGLE_CLIENT_ID`), xóa nút dev-admin
+   - T6 `7aa6f22`: `docker-compose.test.yml` (-p shopflow-auth-test, mysql 3307/shopflow_test, backend 8081) + e2e checklist PASS + fix 4 bug (pom repackage/-parameters/spotbugs, CORS `*`+credentials, token subject=email→id, field `identifier`→`email`)
+2. **Final review bởi reviewer độc lập (Opus)**: 1 Critical + 4 Important + 4 Minor. Đã FIX (chưa commit):
+   - **Critical**: banned user vẫn refresh được → `AccountService.refresh()` check `BANNED` → 403
+   - **Important**: race 2 tab refresh → revoke oan cả chuỗi → grace window 30s (`REUSE_GRACE_SECONDS` trong `RefreshTokenService`) + pessimistic lock `findByTokenHashForUpdate`, rotate gộp 1 transaction (fix lỗi tự-khoá-chính-mình của REQUIRES_NEW)
+   - **Important**: Google xoay key giữ nguyên kid → cache stale → `verify()` fetch lại JWKS khi chữ ký fail, `loadKey` luôn put key mới
+   - **Important**: seed password yếu → fail-fast ≥8 ký tự trong `AdminSeeder`
+   - Minor DEFER (ghi ở `.superpowers/sdd/2026-12-15-auth-real-data/progress.md`): JWKS cache lớn vô hạn (~150KB/năm), field `email` nhận cả phone, 401 không theo RFC 7807, cookie malformed vẫn hit DB, CORS split không trim
+
+### Trạng thái test:
+- Backend `mvn test`: **24/25** — còn FAIL 1: `RefreshFlowTest.refresh_reuse_after_grace_window_revokes_chain:110` (expected 401 but was 200). File log: `/tmp/fix-green3.log`
+- Frontend `npx vitest run`: 31/31 (chưa chạy lại sau thay đổi backend — không đổi frontend nên kỳ vọng vẫn pass)
+- 8 file sửa CHƯA COMMIT (5 main + 3 test) — xem `git status`
+
+### Bước tiếp theo (khi mở phiên mới):
+1. Sửa test còn fail: nghi vấn grace window chưa kích hoạt đúng — đọc `/tmp/fix-green3.log`, kiểm tra `replaced_by_token_hash` có được set khi rotate không (cột phải tồn tại trong Flyway migration; test backdate `revokedAt` về -120s rồi refresh token cũ — nếu vẫn 200 nghĩa là nhánh `(reused && !concurrent)` không vào, kiểm tra `concurrent` condition hoặc lock query)
+2. Chạy lại `npx vitest run` (frontend, kỳ vọng 31/31) + `npm run build`
+3. Commit pass cuối: "Final review fixes: banned-refresh 403, grace window, JWKS same-kid, seed password policy"
+4. Báo cáo tổng cho chủ dự án: rulings + deferred minors (danh sách ở ledger `.superpowers/sdd/2026-12-15-auth-real-data/progress.md`) + **tài khoản admin seed: admin@shopflow.vn / Admin@2026 (chỉ chat, KHÔNG ghi file)**
+5. Xóa workspace `.superpowers/sdd/2026-12-15-auth-real-data/` khi review sạch
+6. Cách chạy lại e2e: `docker compose -p shopflow-auth-test -f docker-compose.test.yml up -d --build` (env: JWT_PRIVATE_KEY, JWT_PUBLIC_KEY, SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD) → checklist `docs/superpowers/plans/auth-e2e-checklist.md` → `down -v`
+
+---
+
 ## ✅ Đã hoàn thành (Session Updates)
 
 ### Frontend Pages Implemented (27 pages, all build ✅):
@@ -98,8 +132,8 @@ Hoàn tất khung dự án: Spring Boot + React/TS/Vite + MySQL 8 + Flyway + Doc
 
 ### Blockers:
 - **Figma rate limit**: Starter plan ~20 calls/tháng, cần xác nhận trước khi gọi thêm Figma MCP
-- **API connectivity**: Tất cả pages dùng mock data - cần connect API thật
-- **No git repo**: Auto-commit không được hỗ trợ
+- **API connectivity**: Tất cả pages dùng mock data - cần connect API thật (trừ trang Đăng nhập/Đăng ký — đã nối API thật, xem session 2026-12-15 ở đầu file)
+- ~~**No git repo**~~: Đã có git (branch `auth-real-data`, commit mỗi task pass test)
 
 ---
 

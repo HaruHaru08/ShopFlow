@@ -8,6 +8,7 @@ import com.shopflow.common.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -51,38 +52,61 @@ public class RefreshTokenService {
         return raw;
     }
 
+    /** Grace window (giây): reuse token cũ ngay sau rotation là race 2 tab, không revoke chuỗi. */
+    private static final int REUSE_GRACE_SECONDS = 30;
+
     /**
      * Rotation: token hợp lệ -> thu hồi + cấp đôi mới.
-     * Token sai / hết hạn / đã thu hồi -> revoke toàn chuỗi (nếu tìm ra user) rồi 401.
+     * Token sai / hết hạn -> revoke toàn chuỗi (nếu tìm ra user) rồi 401.
+     * Token đã thu hồi: trong grace window (vừa bị rotate, còn replaced_by_token_hash) coi là
+     * race 2 tab hợp lệ -> chỉ 401; ngoài window là dấu hiệu đánh cắp -> revoke toàn chuỗi.
      */
-    @Transactional
     public Rotated rotate(String rawToken) {
-        RefreshToken current = refreshTokenRepository
-                .findByTokenHash(sha256Hex(rawToken))
-                .orElseThrow(() -> new BusinessException(ErrorCode.INVALID_CREDENTIALS,
-                        "Phiên đăng nhập không hợp lệ, vui lòng đăng nhập lại"));
-
-        boolean expired = current.getExpiresAt().isBefore(LocalDateTime.now());
-        boolean reused = current.getRevokedAt() != null;
-        if (expired || reused) {
-            // Token cũ bị dùng lại sau rotation hoặc đã hết hạn: thu hồi mọi token còn sống của user.
-            // Phải commit trong transaction RIÊNG (REQUIRES_NEW): exception bên dưới sẽ rollback
-            // transaction chính của rotate(), không được kéo theo việc revoke chuỗi.
-            TransactionTemplate requiresNew = new TransactionTemplate(transactionManager);
-            requiresNew.setPropagationBehavior(TransactionTemplate.PROPAGATION_REQUIRES_NEW);
-            Long userId = current.getUser().getId();
-            requiresNew.executeWithoutResult(status ->
-                    refreshTokenRepository.revokeAllActiveByUserId(userId));
-            throw new BusinessException(ErrorCode.INVALID_CREDENTIALS,
-                    "Phiên đăng nhập không hợp lệ, vui lòng đăng nhập lại");
+        String tokenHash = sha256Hex(rawToken);
+        Object[] outcome = new Object[1];
+        // Toàn bộ đọc-khoá-quyết định-ghi trong MỘT transaction REQUIRES_NEW: revoke chuỗi phải
+        // COMMIT độc lập với caller (AccountService.refresh ném 401 sau đó — tx ngoài rollback
+        // không được undo mất revoke). An toàn vì tx ngoài chưa giữ khoá dòng nào trước khi vào đây.
+        TransactionTemplate txTemplate = new TransactionTemplate(transactionManager);
+        txTemplate.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        txTemplate.executeWithoutResult(status -> {
+            RefreshToken current = refreshTokenRepository.findByTokenHashForUpdate(tokenHash)
+                    .orElse(null);
+            if (current == null) {
+                outcome[0] = Outcome.DENIED;
+                return;
+            }
+            boolean expired = current.getExpiresAt().isBefore(LocalDateTime.now());
+            boolean reused = current.getRevokedAt() != null;
+            boolean concurrent = !expired
+                    && current.getReplacedByTokenHash() != null
+                    && current.getRevokedAt().isAfter(LocalDateTime.now().minusSeconds(REUSE_GRACE_SECONDS));
+            if (expired || (reused && !concurrent)) {
+                // Dấu hiệu đánh cắp (reuse ngoài grace window) hoặc token hết hạn:
+                // thu hồi mọi token còn sống của user trong cùng tx.
+                refreshTokenRepository.revokeAllActiveByUserId(current.getUser().getId());
+                outcome[0] = Outcome.DENIED;
+                return;
+            }
+            if (reused) {
+                // Race 2 tab trong grace window: chỉ từ chối, KHÔNG revoke (token mới của tab kia còn sống)
+                outcome[0] = Outcome.DENIED;
+                return;
+            }
+            String rawNew = issue(current.getUser(), false);
+            current.setRevokedAt(LocalDateTime.now());
+            current.setReplacedByTokenHash(sha256Hex(rawNew));
+            refreshTokenRepository.save(current);
+            outcome[0] = new Rotated(current.getUser(), rawNew);
+        });
+        if (outcome[0] instanceof Rotated rotated) {
+            return rotated;
         }
-
-        String rawNew = issue(current.getUser(), false);
-        current.setRevokedAt(LocalDateTime.now());
-        current.setReplacedByTokenHash(sha256Hex(rawNew));
-        refreshTokenRepository.save(current);
-        return new Rotated(current.getUser(), rawNew);
+        throw new BusinessException(ErrorCode.INVALID_CREDENTIALS,
+                "Phiên đăng nhập không hợp lệ, vui lòng đăng nhập lại");
     }
+
+    private enum Outcome { DENIED }
 
     /** Thu hồi 1 token (logout). Token lạ/đã thu hồi: bỏ qua — logout luôn thành công. */
     @Transactional

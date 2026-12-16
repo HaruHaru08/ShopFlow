@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Task 3 - Seed tài khoản ADMIN đầu tiên từ biến môi trường (không hardcode mật khẩu).
@@ -50,6 +51,15 @@ class AdminSeederTest extends AbstractIntegrationTest {
         adminSeeder.runForTest(null, null);
         adminSeeder.runForTest("only-email@test.vn", null);
         adminSeeder.runForTest(null, "only-password");
+        assertThat(userRepository.count()).isEqualTo(before);
+    }
+
+    @Test
+    void rejects_weak_password_fail_fast() {
+        long before = userRepository.count();
+        assertThatThrownBy(() -> adminSeeder.runForTest("weak-pass@test.vn", "abc"))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("tối thiểu 8 ký tự");
         assertThat(userRepository.count()).isEqualTo(before);
     }
 }

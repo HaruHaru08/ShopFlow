@@ -70,29 +70,16 @@ public class GoogleTokenVerifier {
             throw new BusinessException(ErrorCode.INVALID_REQUEST, "Token Google thiếu kid");
         }
 
-        RSAPublicKey key = keyCache.get(kid);
-        if (key == null) {
-            loadKey(kid); // fetch lần đầu
-            key = keyCache.get(kid);
-            if (key == null) {
+        Claims claims = parseToken(idToken, keyCache.get(kid));
+        if (claims == null) {
+            loadKey(kid); // fetch lần đầu, hoặc cache stale (Google xoay key giữ nguyên kid) -> cập nhật
+            claims = parseToken(idToken, keyCache.get(kid));
+            if (claims == null) {
                 loadKey(kid); // kid lạ sau Google rotation: fetch lại đúng 1 lần
-                key = keyCache.get(kid);
-            }
-            if (key == null) {
-                throw new BusinessException(ErrorCode.INVALID_REQUEST, "Token Google không xác minh được (kid lạ)");
+                claims = parseToken(idToken, keyCache.get(kid));
             }
         }
-
-        Claims claims;
-        try {
-            claims = Jwts.parser()
-                    .verifyWith(key)
-                    .requireIssuer(GOOGLE_ISSUER)
-                    .requireAudience(clientId)
-                    .build()
-                    .parseSignedClaims(idToken)
-                    .getPayload();
-        } catch (Exception e) {
+        if (claims == null) {
             throw new BusinessException(ErrorCode.INVALID_REQUEST, "Token Google không hợp lệ hoặc đã hết hạn");
         }
 
@@ -101,6 +88,24 @@ public class GoogleTokenVerifier {
                 claims.getSubject(),
                 claims.get("email", String.class),
                 Boolean.TRUE.equals(emailVerified));
+    }
+
+    /** Parse + verify; trả null khi key null hoặc token sai chữ ký / iss / aud / hết hạn. */
+    private Claims parseToken(String idToken, RSAPublicKey key) {
+        if (key == null) {
+            return null;
+        }
+        try {
+            return Jwts.parser()
+                    .verifyWith(key)
+                    .requireIssuer(GOOGLE_ISSUER)
+                    .requireAudience(clientId)
+                    .build()
+                    .parseSignedClaims(idToken)
+                    .getPayload();
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     private void loadKey(String kid) {
@@ -120,7 +125,7 @@ public class GoogleTokenVerifier {
                     continue;
                 }
                 String parsedKid = k.path("kid").asText(null);
-                if (parsedKid == null || keyCache.containsKey(parsedKid)) {
+                if (parsedKid == null) {
                     continue;
                 }
                 java.math.BigInteger n = new java.math.BigInteger(1,
