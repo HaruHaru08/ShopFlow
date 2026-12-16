@@ -46,23 +46,25 @@ public class JwtTokenProvider {
         this.verifyKey = parsePublicKey(properties.getPublicKey());
     }
 
-    private static RSAPrivateKey parsePrivateKey(String pem) {
+    private static RSAPrivateKey parsePrivateKey(String key) {
         try {
-            String base64 = pem
+            String base64 = key
                     .replace("-----BEGIN PRIVATE KEY-----", "")
                     .replace("-----END PRIVATE KEY-----", "")
+                    .replace("-----BEGIN RSA PRIVATE KEY-----", "")
+                    .replace("-----END RSA PRIVATE KEY-----", "")
                     .replaceAll("\\s", "");
             byte[] der = Base64.getDecoder().decode(base64);
             return (RSAPrivateKey) KeyFactory.getInstance("RSA")
                     .generatePrivate(new PKCS8EncodedKeySpec(der));
         } catch (Exception e) {
-            throw new IllegalStateException("Không đọc được JWT_PRIVATE_KEY (PEM PKCS#8)", e);
+            throw new IllegalStateException("Không đọc được JWT_PRIVATE_KEY (PEM PKCS#8 hoặc raw base64)", e);
         }
     }
 
-    private static RSAPublicKey parsePublicKey(String pem) {
+    private static RSAPublicKey parsePublicKey(String key) {
         try {
-            String base64 = pem
+            String base64 = key
                     .replace("-----BEGIN PUBLIC KEY-----", "")
                     .replace("-----END PUBLIC KEY-----", "")
                     .replaceAll("\\s", "");
@@ -70,7 +72,7 @@ public class JwtTokenProvider {
             return (RSAPublicKey) KeyFactory.getInstance("RSA")
                     .generatePublic(new X509EncodedKeySpec(der));
         } catch (Exception e) {
-            throw new IllegalStateException("Không đọc được JWT_PUBLIC_KEY (PEM X.509)", e);
+            throw new IllegalStateException("Không đọc được JWT_PUBLIC_KEY (PEM X.509 hoặc raw base64)", e);
         }
     }
 

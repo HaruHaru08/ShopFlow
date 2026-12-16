@@ -1,24 +1,25 @@
+version: '3.8'
+
 services:
   mysql:
     image: mysql:8
     container_name: shopflow-mysql
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
       MYSQL_DATABASE: ${MYSQL_DATABASE:-shopflow}
       MYSQL_USER: ${MYSQL_USER:-shopflow}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:-shopflow}
     ports:
-      - "3306:3306"
+      - "3307:3306"
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD:-rootpassword}"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-root}"]
       interval: 10s
       timeout: 5s
       retries: 10
-      start_period: 30s
     networks:
-      - shopflow-net
+      - shopflow-network
 
   backend:
     build:
@@ -26,36 +27,76 @@ services:
       dockerfile: Dockerfile
     container_name: shopflow-backend
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-shopflow}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/shopflow?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh&useUnicode=true&characterEncoding=UTF-8
       SPRING_DATASOURCE_USERNAME: ${MYSQL_USER:-shopflow}
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:-shopflow}
-      JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY:-}
-      JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:-}
+      JWT_PRIVATE_KEY: |
+        -----BEGIN PRIVATE KEY-----
+        MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQCYqNhCZdAqPMSW
+        06gCOSi/uebrIUi4M25+HhdoR4F0JjMlP1fvKHhNGs8UvYcaHpDgW9a0g7lW4xjX
+        2RA6JIqtbBqYQ2UmKv6obFd4DJD4yU4WupYu+LZOn+UzaKKZhTsXMRjpkKY4vfDT
+        wmbRkWDZOI+hBHqo2apSriHK9rCs/CgAyzj+RUy2EA5lAcwcmEYs4tPRSVyDR9Wo
+        niAlJoFDoXKz/wsAX/XYwBA3G8QdkJoka7z6tMTLR7Aoc0PfbmjfByOX54r0krRi
+        5rbd5Io2gbZ8nAQQDaB3aeD1Sn8UElZzbI5pJ+BS3KyBi5kXW/EEVO2ahY5BnVsZ
+        Jh7EeKXHAgMBAAECggEARar0eqTFMalm3CA+sbkNMCYyTIb1jV6nY7Xu37+WQ//0
+        4mA8jJ/O+v0rmR7/a3uciU9QNjRRHmZoXYUpgydPBGLr5iYHoLoJWqqK5nXxqSAR
+        W40OYeROKqaM7n+niOFE/MoCwQCq4wVHxRQYYTZz2N4XqheFtM4VDUN7l4kqSt7Z
+        fwQWVXQWcPZr314vSgG4wqnZYZ2gdauHePfLq2Y4gGj+LJF4Cj/EZtd3QSAUxNe/
+        pCL9183Lzf33aAHQ79sFsdg1EUG4Ox2ivZk/R0W5QxmkuWN+8NgS+CokcQ7GB8SI
+        9TJJgNXdj8vQMq4An8WRErDJOxmHuhW/4h7jblpkvQKBgQDW7/KGpyw6wcP4TBDx
+        aGcNa6ICaW6CfIAllO9U6I8VFVEsjhGX+B0dcBvi2OvOc5RSlqxfLXjOE9ZslgY/
+        Uv0T8oC76kE9BVjsSoCauFNQajYid/mfxlo67xP7E4j0sQwaUstFtgmpwjZSXAiQ
+        LlX/NX7WCDJYxXXDOX++Ok2jfQKBgQC10wvuMi+e8efxOaRFi6IeUNY8R3Ysxbcu
+        AN3plR9qck42+dzA08AnfQ1sWyZwKtfpHB2UkRX69I8NOnM067oLMsXvFJU+3fMa
+        cHvyNai1UzkG8O7TITXQaYiPdbMmwkTaktP1XBHUGaLbDCcd3Z26/bjKHSlDzuc7
+        FyWhPiPpkwKBgDOCiaLPiYADU827nQvds2S5+LePQNaws51OFhVJLpEk7LE60uiS
+        o5eceHJi/hAaDt/EEEc3BI6OnoKjaZffcZtIMKXYPA49q9Pk/vEVX5IUAik8i2xJ
+        AvLAvQ8c3WOW0om0cdahC6vNSWtvdvXmxOFGlsEAceBoYhKJQx35pwWZAoGBALV6
+        RDomlSlLwXkfUzqmt9USUgIwQV9GqCKect+lG4ofNLnigddkgjHnuvIfuCnUWVQt
+        38hdV1b3qaBGap6zeSmcL7sFDEGHPhFxnASQUidJPW4UJAtO5mtyKf8mNv3EgPy3
+        +B65GoJcZBPF+XTxsXDltP7mRD2N0XVFESXy491JAoGBAJ9nbiAW6wb9/xZ+Kolh
+        DGwH061Jp74Axo2HgH3PlDCqYNM9asQ2dgPcTC0gyIWW5/gP2tWoaxJdYUvzr08V
+        yyJ81HhDlxH2RnMmj96SPVN+fBcR7hoj7r+EWdpE9fVkfSZPoAXwycQAyUCeK+yK
+        AP3YFaRwxS5H0IqW56lsPhB0
+        -----END PRIVATE KEY-----
+      JWT_PUBLIC_KEY: |
+        -----BEGIN PUBLIC KEY-----
+        MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmKjYQmXQKjzEltOoAjko
+        v7nm6yFIuDNufh4XaEeBdCYzJT9X7yh4TRrPFL2HGh6Q4FvWtIO5VuMY19kQOiSK
+        rWwamENlJir+qGxXeAyQ+MlOFrqWLvi2Tp/lM2iimYU7FzEY6ZCmOL3w08Jm0ZFg
+        2TiPoQR6qNmqUq4hyvawrPwoAMs4/kVMthAOZQHMHJhGLOLT0Ulcg0fVqJ4gJSaB
+        Q6Fys/8LAF/12MAQNxvEHZCaJGu8+rTEy0ewKHND325o3wcjl+eK9JK0Yua23eSK
+        NoG2fJwEEA2gd2ng9Up/FBJWc2yOaSfgUtysgYuZF1vxBFTtmoWOQZ1bGSYexHil
+        xwIDAQAB
+        -----END PUBLIC KEY-----
+      JWT_ISSUER: shopflow
+      JWT_AUDIENCE: shopflow-client
+      JWT_ACCESS_TOKEN_TTL_MINUTES: 15
+      JWT_REFRESH_TOKEN_TTL_DAYS: 7
     ports:
       - "8080:8080"
     depends_on:
       mysql:
         condition: service_healthy
     networks:
-      - shopflow-net
+      - shopflow-network
 
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-      args:
-        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8080/api/v1}
     container_name: shopflow-frontend
     ports:
       - "80:80"
     depends_on:
       - backend
     networks:
-      - shopflow-net
+      - shopflow-network
 
 volumes:
   mysql_data:
 
 networks:
-  shopflow-net:
+  shopflow-network:
     driver: bridge
