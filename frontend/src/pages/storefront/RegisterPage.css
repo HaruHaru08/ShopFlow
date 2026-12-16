@@ -1,840 +1,845 @@
 /* ==========================================================================
-   RegisterPage Styles - Matching Figma design: "ShopFlow — Đăng ký" (node 1:115)
-   Split layout: Left 720px (intro) + Right flexible (form)
+   Register Page — Stitch Design: Split Layout with Brand Gradient Left + Centered Card Right
+   Left: Brand gradient (indigo → violet → pink) with floating shapes, logo, illustration, headline, benefits
+   Right: surface-subtle background with centered white card
    ========================================================================== */
 
-.register-page {
-  display: flex;
-  min-height: 100vh;
-  width: 100%;
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  background: #fcf8ff;
-  color-scheme: light; /* Figma chỉ có giao diện sáng — luôn ép light để không bị dark mode của HĐH */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block');
+
+/* ==========================================================================
+   Design Tokens (from Stitch)
+   ========================================================================== */
+
+:root {
+  --st-brand-indigo: #4F46E5;
+  --st-brand-violet: #7C3AED;
+  --st-brand-pink: #EC4899;
+  --st-brand-orange: #F97316;
+  --st-brand-orange-deep: #EA580C;
+  --st-surface: #FFFFFF;
+  --st-surface-subtle: #FCF8FF;
+  --st-surface-container-low: #F5F2FF;
+  --st-on-surface: #1B1B24;
+  --st-on-surface-variant: #464555;
+  --st-outline: #777587;
+  --st-outline-variant: #C7C4D8;
+  --st-on-primary: #FFFFFF;
+  --st-primary: #4F46E5;
+  --st-primary-container: #E2DFFF;
+  --st-error: #BA1A1A;
+
+  --st-radius-sm: 6px;
+  --st-radius: 10px;
+  --st-radius-md: 12px;
+  --st-radius-lg: 16px;
+  --st-radius-xl: 24px;
+  --st-radius-full: 9999px;
+
+  --st-gutter-xs: 4px;
+  --st-gutter-sm: 8px;
+  --st-gutter-md: 16px;
+  --st-gutter-lg: 24px;
+  --st-gutter-xl: 32px;
+  --st-page-margin: 40px;
+
+  --st-font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+
+  /* Text tokens */
+  --st-display-lg: 800 40px/48px var(--st-font-family); letter-spacing: -0.75px;
+  --st-display-lg-mobile: 800 30px/38px var(--st-font-family); letter-spacing: -0.5px;
+  --st-headline-lg: 700 28px/36px var(--st-font-family); letter-spacing: -0.4px;
+  --st-headline-md: 700 22px/30px var(--st-font-family); letter-spacing: -0.25px;
+  --st-title-md: 600 16px/24px var(--st-font-family);
+  --st-body-lg: 400 16px/24px var(--st-font-family);
+  --st-body-md: 400 14px/21px var(--st-font-family);
+  --st-body-sm: 400 13px/18px var(--st-font-family);
+  --st-label-lg: 600 15px/20px var(--st-font-family);
+  --st-label-md: 500 14px/20px var(--st-font-family);
+  --st-label-sm: 500 12px/16px var(--st-font-family); letter-spacing: 0.1px;
 }
 
 /* ==========================================================================
-   LEFT SECTION - Introduction (720px fixed, gradient background)
+   Page Layout - Full viewport grid
    ========================================================================== */
 
-.register-page .register-left {
-  position: relative;
-  width: 720px;
+.register-page {
   min-height: 100vh;
-  flex-shrink: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr;
+  background: var(--st-surface-subtle);
+  color-scheme: light;
+  font-family: var(--st-font-family);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@media (min-width: 1024px) {
+  .register-page {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ==========================================================================
+   LEFT PANEL - Brand Gradient with Benefits
+   ========================================================================== */
+
+.register-left-panel {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 40px;
-  box-sizing: border-box;
-  background: linear-gradient(
-    125.112deg,
-    #4f46e5 0%,
-    #7c3aed 50%,
-    #ec4899 100%
-  );
+  min-height: 100vh;
   overflow: hidden;
+  background: linear-gradient(135deg, var(--st-brand-indigo) 0%, var(--st-brand-violet) 50%, var(--st-brand-pink) 100%);
+  color: var(--st-on-primary);
+  padding: var(--st-gutter-xl) var(--st-page-margin);
+  box-sizing: border-box;
 }
 
-/* Abstract Floating Shapes */
-.register-page .floating-shapes {
+@media (min-width: 1024px) {
+  .register-left-panel {
+    padding: var(--st-page-margin);
+  }
+}
+
+/* Floating Shapes */
+.floating-shapes {
   position: absolute;
   inset: 0;
-  pointer-events: none;
   overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
 }
 
-.register-page .shape {
+.shape {
   position: absolute;
-  border-radius: 9999px;
+  border-radius: 50%;
+  background: var(--st-on-primary);
+  opacity: 0.1;
 }
 
-.register-page .shape-1 {
-  right: -96px;
-  top: -96px;
-  width: 384px;
-  height: 384px;
-  background: rgba(255, 255, 255, 0.1);
-}
+.shape-1 { top: -6rem; right: -6rem; width: 24rem; height: 24rem; }
+.shape-2 { top: 33%; left: -5rem; width: 18rem; height: 18rem; }
+.shape-3 { bottom: 3rem; right: 3rem; width: 10rem; height: 10rem; border: 2px solid var(--st-on-primary); border-opacity: 0.2; background: transparent; }
+.shape-4 { top: 7rem; right: 6rem; width: 4rem; height: 4rem; border-radius: 0.75rem; transform: rotate(12deg); background: var(--st-on-primary); opacity: 0.15; }
+.shape-5 { top: 50%; right: 4rem; width: 2rem; height: 2rem; background: var(--st-brand-orange); opacity: 0.35; }
 
-.register-page .shape-2 {
-  left: -80px;
-  top: 341.33px;
-  width: 288px;
-  height: 288px;
-  background: rgba(255, 255, 255, 0.1);
-}
-
-.register-page .shape-3 {
-  right: 48px;
-  bottom: 48px;
-  width: 160px;
-  height: 160px;
-  border: 2px solid rgba(255, 255, 255, 0.2);
-}
-
-.register-page .shape-4 {
-  right: 90.05px;
-  top: 106.05px;
-  width: 75.908px;
-  height: 75.908px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.register-page .shape-4::before {
-  content: '';
-  width: 64px;
-  height: 64px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.15);
-  transform: rotate(12deg);
-}
-
-.register-page .shape-5 {
-  left: 180px;
-  bottom: 144px;
-  width: 40px;
-  height: 40px;
-  background: rgba(249, 115, 22, 0.4);
-  border-radius: 9999px;
-}
-
-/* Bottom Scrim for Text Legibility */
-.register-page .bottom-scrim {
+/* Bottom Scrim - taller for register */
+.bottom-scrim {
   position: absolute;
   bottom: 0;
   left: 0;
   right: 0;
-  height: 224px;
-  background: linear-gradient(
-    to top,
-    rgba(27, 27, 36, 0.25) 0%,
-    rgba(27, 27, 36, 0) 100%
-  );
+  height: 18rem;
+  background: linear-gradient(to top, var(--st-on-surface) 0%, transparent 100%);
+  opacity: 0.3;
   pointer-events: none;
+  z-index: 5;
 }
 
-/* Header - Logo */
-.register-page .register-header {
+/* Panel Header with Logo */
+.panel-header {
+  position: relative;
+  z-index: 10;
   display: flex;
   align-items: center;
-  gap: 8px;
-  width: 100%;
-  position: relative;
-  z-index: 1;
+  gap: var(--st-gutter-sm);
+  margin-bottom: auto;
 }
 
-.register-page .logo-wrapper {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+.logo-badge {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--st-radius);
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.3);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
 
-.register-page .logo-svg {
-  width: 24px;
-  height: 24px;
+.logo-icon {
+  width: 1.5rem;
+  height: 1.5rem;
 }
 
-.register-page .logo-text-container {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
+.logo-text {
+  font: var(--st-headline-md);
+  color: var(--st-on-primary);
+  letter-spacing: -0.25px;
 }
 
-.register-page .logo-text {
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  font-weight: 700;
-  font-size: 22px;
-  line-height: 30px;
-  letter-spacing: -0.55px;
-  color: #fff;
-  white-space: nowrap;
-}
-
-/* Center Illustration */
-.register-page .illustration-wrapper {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 8px 0; /* compact thêm */
-  width: 100%;
+/* Illustration Wrapper */
+.illustration-wrapper {
   position: relative;
-  z-index: 1;
-}
-
-.register-page .illustration-center {
+  z-index: 10;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
-  max-width: 384px;
+  margin: var(--st-gutter-lg) 0;
 }
 
-.register-page .illustration-image {
+@media (max-width: 1023px) {
+  .illustration-wrapper {
+    margin: var(--st-gutter-md) 0;
+  }
+}
+
+.illustration-svg {
   width: 100%;
-  aspect-ratio: 384 / 307.19;
+  max-width: 400px;
+  height: auto;
   filter: drop-shadow(0 25px 25px rgba(0, 0, 0, 0.15));
 }
 
-.register-page .illustration-svg {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-/* Bottom Headline & Three Benefit Bullets */
-.register-page .benefits-section {
-  max-width: 512px;
-  width: 100%;
+/* Benefits Section */
+.benefits-section {
   position: relative;
-  z-index: 1;
+  z-index: 10;
+  max-width: 448px;
+  width: 100%;
+  margin-left: 0;
+  padding-bottom: var(--st-gutter-lg);
 }
 
-.register-page .benefits-headline {
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  font-weight: 800;
-  font-size: 40px;
-  line-height: 48px;
-  letter-spacing: -0.75px;
-  color: #fff;
-  margin: 0 0 4px; /* compact thêm */
+.benefits-headline {
+  font: var(--st-display-lg-mobile);
+  color: var(--st-on-primary);
+  margin: 0 0 var(--st-gutter-lg);
+  text-wrap: balance;
 }
 
-.register-page .benefits-list {
+@media (min-width: 1024px) {
+  .benefits-headline {
+    font: var(--st-display-lg);
+  }
+}
+
+.benefits-list {
   list-style: none;
   padding: 0;
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px; /* compact thêm */
+  gap: var(--st-gutter-md);
 }
 
-.register-page .benefit-item {
+.benefit-item {
   display: flex;
   align-items: center;
-  gap: 8px; /* compact thêm */
+  gap: var(--st-gutter-md);
+  padding: var(--st-gutter-md);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(132, 87, 221, 0.4);
+  border-radius: var(--st-radius-md);
 }
 
-.register-page .benefit-icon {
-  width: 28px; /* compact thêm */
-  height: 28px;
+.benefit-icon {
+  width: 2.5rem;
+  height: 2.5rem;
   flex-shrink: 0;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.15);
+  border-radius: var(--st-radius);
+  background: rgba(255, 255, 255, 0.1);
   border: 1px solid rgba(255, 255, 255, 0.2);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.register-page .benefit-icon .material-symbols-outlined {
-  font-size: 16px; /* compact thêm */
-  color: #fff;
+.benefit-icon .material-symbols-outlined {
+  font-size: 24px;
+  color: #FFFFFF;
 }
 
-.register-page .benefit-text {
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  font-weight: 400;
-  font-size: 13px; /* compact thêm */
-  line-height: 18px; /* compact thêm */
-  color: #fff;
+.benefit-text {
+  font: var(--st-body-lg);
+  color: #FFFFFF;
 }
 
 /* ==========================================================================
-   RIGHT SECTION - Register Form (flexible width, centered card)
+   RIGHT PANEL - Centered Card
    ========================================================================== */
 
-.register-page .register-right {
-  flex: 1;
+.register-right-panel {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px 32px; /* compact thêm để fit 700px viewport */
-  box-sizing: border-box;
-  background: #fcf8ff;
   min-height: 100vh;
+  background: var(--st-surface-subtle);
+  padding: var(--st-gutter-lg) var(--st-page-margin);
+  box-sizing: border-box;
 }
 
-.register-page .register-card {
+@media (min-width: 1024px) {
+  .register-right-panel {
+    padding: var(--st-page-margin);
+  }
+}
+
+.register-page .card-wrapper {
   width: 100%;
   max-width: 448px;
-  background: #fff;
-  border: 1px solid rgba(199, 196, 216, 0.5);
-  border-radius: 16px;
-  padding: 20px; /* compact hơn */
-  box-sizing: border-box;
-  position: relative;
+  background: var(--st-surface);
+  border-radius: var(--st-radius-lg);
+  padding: var(--st-gutter-xl);
+  border: 1px solid rgba(199, 196, 216, 0.45);
+  box-shadow:
+    0 20px 25px -5px rgba(27, 27, 36, 0.08),
+    0 8px 10px -6px rgba(27, 27, 36, 0.04);
   display: flex;
   flex-direction: column;
-  gap: 10px; /* compact hơn */
-  box-shadow:
-    0 20px 25px -5px rgba(79, 70, 229, 0.1),
-    0 8px 10px -6px rgba(79, 70, 229, 0.1);
+  gap: var(--st-gutter-md);
+  box-sizing: border-box;
 }
 
 /* Card Header */
 .register-page .card-header {
-  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: var(--st-gutter-xs);
+  padding: 0;
+  margin-bottom: 0;
+  border-bottom: none;
+  background: var(--st-surface);
 }
 
 .register-page .card-title {
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  font-weight: 700;
-  font-size: 28px;
-  line-height: 36px;
-  letter-spacing: -0.4px;
-  color: #1b1b24;
-  margin: 0 0 4px;
+  font: var(--st-headline-lg);
+  color: var(--st-on-surface);
+  margin: 0;
+  text-wrap: balance;
 }
 
 .register-page .card-subtitle {
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  font-weight: 400;
-  font-size: 14px;
-  line-height: 21px;
-  color: #464555;
+  font: var(--st-body-md);
+  color: var(--st-on-surface-variant);
   margin: 0;
+  text-wrap: pretty;
 }
 
 /* Register Form */
-.register-page .register-form {
-  width: 100%;
+.register-form {
   display: flex;
   flex-direction: column;
-  gap: 8px; /* compact thêm */
+  gap: var(--st-gutter-md);
 }
 
-/* Form Field */
-.register-page .form-field {
-  width: 100%;
+/* Form Fields */
+.form-field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--st-gutter-xs);
 }
 
-.register-page .terms-field {
-  margin-top: 0; /* bỏ margin-top để giảm chiều cao */
+.password-field {
+  gap: var(--st-gutter-xs);
 }
 
-.register-page .field-label {
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  font-weight: 500;
-  font-size: 14px;
-  line-height: 20px;
-  color: #1b1b24;
+.field-label {
+  font: var(--st-label-md);
+  color: var(--st-on-surface);
 }
 
-/* Input Wrapper */
-.register-page .input-wrapper {
+.input-wrapper {
   position: relative;
-  width: 100%;
   display: flex;
   align-items: center;
 }
 
-.register-page .input-field {
+.input {
   width: 100%;
-  flex: none;
-}
-
-.register-page .input {
-  width: 100%;
-  border: none;
+  height: 41px;
+  padding: 0 var(--st-gutter-lg) 0 var(--st-gutter-md);
+  font: var(--st-body-md);
+  color: var(--st-on-surface);
+  background: var(--st-surface);
+  border: 1px solid var(--st-outline-variant);
+  border-radius: var(--st-radius-md);
   outline: none;
-  background: transparent;
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  font-weight: 400;
-  font-size: 14px;
-  line-height: 21px;
-  color: #464555;
-  padding: 0;
+  transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
   box-sizing: border-box;
 }
 
-.register-page .input::placeholder {
-  color: rgba(70, 69, 85, 0.6);
+.input::placeholder {
+  color: var(--st-on-surface-variant);
+  opacity: 0.6;
 }
 
-.register-page .input:disabled {
-  opacity: 0.6;
+.input:hover:not(:disabled) {
+  border-color: var(--st-outline);
+}
+
+.input:focus {
+  border-color: var(--st-primary);
+  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.2);
+}
+
+.input:disabled {
+  background: var(--st-surface-container-low);
+  color: var(--st-on-surface-variant);
   cursor: not-allowed;
 }
 
-/* Input Container Styling (the visible border/background) */
-/* Đo lại từ Figma: mép trái input trùng mép trái label và nút → input full width, thẳng hàng với label */
-.register-page .input-wrapper,
-.register-page .google-button {
-  width: 100%;
-}
-
-.register-page .input-wrapper .input-field {
-  background: #fff;
-  border: 1px solid #c7c4d8;
-  border-radius: 12px;
-  width: 100%;
-  height: 39px;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-}
-
-/* Full name input: padding chuẩn */
-.register-page .input-wrapper:not(:has(.mail-icon)):not(:has(.toggle-password)) .input-field {
-  padding: 0 17px;
-}
-
-/* Email input: chừa chỗ icon trái (icon 20px ở left 16px, chữ bắt đầu ở 45px) */
-.register-page .input-wrapper:has(.mail-icon) .input-field {
-  padding: 0 17px;
-  padding-left: 45px;
-}
-
-/* Password input: chừa chỗ nút hiện/ẩn bên phải (nút 36px ở right 6px, chữ kết thúc ở 49px) */
-.register-page .input-wrapper:has(.toggle-password) .input-field {
-  padding: 0 17px;
-  padding-right: 49px;
-}
-
-.register-page .input-wrapper .input-field:has(.input:focus) {
-  border-color: #4f46e5;
-}
-
-.register-page .input-wrapper .input {
-  appearance: none;
-  -webkit-appearance: none;
-  line-height: 21px;
-  width: 100%;
-}
-
-/* Input Icons */
-.register-page .input-icon {
+/* Input Icon (for email/phone) */
+.input-icon {
   position: absolute;
-  right: auto;
-  display: flex;
-  align-items: center;
-  pointer-events: none;
-}
-
-.register-page .mail-icon {
-  left: 16px;
+  left: var(--st-gutter-md);
   top: 50%;
   transform: translateY(-50%);
-}
-
-.register-page .icon-svg {
-  width: 20px;
-  height: 20px;
-  display: block;
-}
-
-/* Toggle Password Button */
-.register-page .toggle-password {
-  position: absolute;
-  right: 6px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 36px;
-  height: 36px;
-  border-radius: 6px;
-  background: transparent;
-  border: none;
-  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0;
-  color: #464555;
+  pointer-events: none;
+  color: var(--st-on-surface-variant);
 }
 
-.register-page .toggle-password:hover {
-  background: rgba(79, 70, 229, 0.08);
+.icon-svg {
+  width: 20px;
+  height: 20px;
 }
 
-.register-page .toggle-password:focus-visible {
-  outline: 2px solid #4f46e5;
+/* Email field with icon on left needs padding adjustment */
+.form-field:has(.input-icon) .input {
+  padding-left: 2.75rem; /* 44px for icon */
+}
+
+/* Toggle Password Button */
+.toggle-password {
+  position: absolute;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--st-radius-sm);
+  background: transparent;
+  border: none;
+  color: var(--st-on-surface-variant);
+  cursor: pointer;
+  transition: color 150ms ease-out, background-color 150ms ease-out;
+}
+
+.toggle-password:hover:not(:disabled) {
+  color: var(--st-on-surface);
+  background: var(--st-surface-container-low);
+}
+
+.toggle-password:focus-visible {
+  outline: 2px solid var(--st-primary);
   outline-offset: 2px;
 }
 
-.register-page .toggle-password:disabled {
-  opacity: 0.5;
+.toggle-password:disabled {
   cursor: not-allowed;
+  opacity: 0.5;
 }
 
-.register-page .toggle-password .material-symbols-outlined {
-  font-size: 20px;
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  font-size: 24px;
+  line-height: 1;
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  overflow: hidden;
+  vertical-align: middle;
 }
 
 /* Password Strength Indicator */
-.register-page .strength-indicator {
+.strength-indicator {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding-top: 2px;
+  gap: var(--st-gutter-xs);
+  padding-top: var(--st-gutter-xs);
 }
 
-.register-page .strength-bars {
+.strength-bars {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
-  height: 2px;
+  gap: var(--st-gutter-xs);
+  height: 4px;
 }
 
-.register-page .strength-bar {
+.strength-bar {
   height: 100%;
-  border-radius: 9999px;
-  background: rgba(199, 196, 216, 0.4);
+  border-radius: var(--st-radius-full);
+  background: var(--st-outline-variant);
+  opacity: 0.4;
   transition: background-color 150ms ease-out;
 }
 
-.register-page .strength-bar.active:nth-child(1) {
-  background: #ba1a1a; /* error */
-}
-.register-page .strength-bar.active:nth-child(2) {
-  background: #f97316; /* brand-orange */
-}
-.register-page .strength-bar.active:nth-child(3),
-.register-page .strength-bar.active:nth-child(4) {
-  background: #4f46e5; /* primary */
+.strength-bar.active:nth-child(1) {
+  background: var(--st-error);
 }
 
-.register-page .strength-labels {
+.strength-bar.active:nth-child(2) {
+  background: var(--st-brand-orange);
+}
+
+.strength-bar.active:nth-child(3),
+.strength-bar.active:nth-child(4) {
+  background: var(--st-primary);
+}
+
+.strength-labels {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
-.register-page .strength-label-text {
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  font-weight: 500;
-  font-size: 12px;
-  line-height: 16px;
-  color: #464555;
+.strength-label-text {
+  font: var(--st-label-sm);
+  color: var(--st-on-surface-variant);
 }
 
-.register-page .strength-label-value {
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  font-weight: 500;
-  font-size: 12px;
-  line-height: 16px;
+.strength-label-value {
+  font: var(--st-label-sm);
+  transition: color 150ms ease-out;
 }
 
-.register-page .strength-label-value.error {
-  color: #ba1a1a;
-}
-.register-page .strength-label-value.brand-orange {
-  color: #f97316;
-}
-.register-page .strength-label-value.primary {
-  color: #4f46e5;
-}
-.register-page .strength-label-value.on-surface-variant {
-  color: #464555;
-}
+.strength-label-value.error { color: var(--st-error); }
+.strength-label-value.brand-orange { color: var(--st-brand-orange); }
+.strength-label-value.primary { color: var(--st-primary); }
 
 /* Terms Checkbox */
-.register-page .terms-checkbox {
+.terms-checkbox {
   display: inline-flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: var(--st-gutter-sm);
   cursor: pointer;
+  line-height: 1.5;
 }
 
-.register-page .terms-checkbox .checkbox {
+.checkbox {
   width: 16px;
   height: 16px;
-  border: 1px solid #c7c4d8;
-  border-radius: 6px;
-  background: #fff;
-  accent-color: #4f46e5;
+  border-radius: var(--st-radius-sm);
+  border: 1px solid var(--st-outline-variant);
+  accent-color: var(--st-primary);
+  cursor: pointer;
   flex-shrink: 0;
-  margin-top: 2px; /* căn giữa với dòng chữ đầu tiên */
+  margin-top: 2px;
 }
 
-.register-page .terms-text {
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  font-weight: 400;
-  font-size: 14px;
-  line-height: 21px;
-  color: #464555;
+.checkbox:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
-.register-page .terms-link {
-  color: #4f46e5;
+.terms-text {
+  font: var(--st-body-sm);
+  font-size: 12.5px;
+  color: var(--st-on-surface-variant);
+}
+
+.terms-link {
+  color: var(--st-primary);
   text-decoration: none;
-  border-radius: 6px;
-  padding: 2px 4px;
+  border-radius: var(--st-radius-sm);
+  padding: 2px;
+  transition: color 150ms ease-out;
 }
 
-.register-page .terms-link:hover {
+.terms-link:hover {
+  color: var(--st-brand-orange-deep);
   text-decoration: underline;
 }
 
-.register-page .terms-link:focus-visible {
-  outline: 2px solid #4f46e5;
+.terms-link:focus-visible {
+  outline: 2px solid var(--st-primary);
   outline-offset: 2px;
 }
 
 /* Error Message */
-.register-page .error-message {
-  width: 100%;
-  padding: 10px 12px;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  border-radius: 8px;
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  font-weight: 400;
-  font-size: 13px;
-  line-height: 18px;
-  color: #dc2626;
-  box-sizing: border-box;
+.error-message {
+  display: flex;
+  align-items: center;
+  gap: var(--st-gutter-sm);
+  padding: var(--st-gutter-sm) var(--st-gutter-md);
+  background: #FEE2E2;
+  border: 1px solid #FECACA;
+  border-radius: var(--st-radius);
+  color: var(--st-error);
+  font: var(--st-body-md);
+  font-weight: 500;
+  animation: shake 0.4s ease-out;
 }
 
-/* Submit Button - Primary Orange Gradient */
-.register-page .submit-button {
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-4px); }
+  40%, 80% { transform: translateX(4px); }
+}
+
+/* Submit Button - Orange Gradient */
+.submit-button {
   width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--st-gutter-sm);
+  padding: var(--st-gutter-md) var(--st-gutter-lg);
+  border-radius: var(--st-radius-md);
+  background: linear-gradient(to right, var(--st-brand-orange), var(--st-brand-orange-deep));
+  color: var(--st-on-surface);
+  font: var(--st-label-lg);
   border: none;
-  border-radius: 12px;
-  padding: 14px 20px; /* compact thêm */
   cursor: pointer;
-  background: linear-gradient(90deg, #f97316 0%, #ea580c 100%);
-  box-sizing: border-box;
   box-shadow:
     0 4px 6px -1px rgba(0, 0, 0, 0.1),
     0 2px 4px -2px rgba(0, 0, 0, 0.1);
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  font-weight: 600;
-  font-size: 15px;
-  line-height: 20px;
-  color: #1b1b24;
-  text-align: center;
-  white-space: nowrap;
-  transition: filter 0.15s ease, transform 0.1s ease;
+  transition: box-shadow 150ms ease-out, filter 150ms ease-out, transform 100ms ease-out;
 }
 
-.register-page .submit-button:hover:not(:disabled) {
+.submit-button:hover:not(:disabled) {
   filter: brightness(1.05);
+  box-shadow:
+    0 10px 15px -3px rgba(0, 0, 0, 0.1),
+    0 4px 6px -4px rgba(0, 0, 0, 0.1);
 }
 
-.register-page .submit-button:active:not(:disabled) {
-  filter: brightness(0.98);
+.submit-button:active:not(:disabled) {
   transform: scale(0.99);
 }
 
-.register-page .submit-button:focus-visible {
-  outline: 2px solid #4f46e5;
+.submit-button:focus-visible {
+  outline: 2px solid var(--st-primary);
   outline-offset: 2px;
 }
 
-.register-page .submit-button:disabled {
-  opacity: 0.6;
+.submit-button:disabled {
+  background: #FBBF98;
   cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+  filter: none;
 }
 
 /* Divider */
-.register-page .divider {
+.divider {
   display: flex;
   align-items: center;
-  gap: 8px; /* compact thêm */
-  width: 100%;
-  padding: 0; /* bỏ padding */
+  gap: var(--st-gutter-md);
+  padding: var(--st-gutter-xs) 0;
 }
 
-.register-page .divider-line {
+.divider-line {
   flex: 1;
   height: 1px;
-  background: #c7c4d8;
-  min-width: 0;
+  background: var(--st-outline-variant);
 }
 
-.register-page .divider-text {
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  font-weight: 400;
-  font-size: 13px;
-  line-height: 18px;
-  color: #464555;
+.divider-text {
+  font: var(--st-body-sm);
+  color: var(--st-on-surface-variant);
+  background: var(--st-surface);
+  padding: 0 var(--st-gutter-md);
   white-space: nowrap;
-  background: #fff;
-  padding: 0 12px; /* compact thêm */
 }
 
-/* Google Sign-Up Button */
-.register-page .google-button {
+/* Google Button */
+.google-button {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  border: 1px solid #c7c4d8;
-  border-radius: 12px;
-  background: #fff;
-  padding: 12px 16px; /* compact thêm */
+  gap: var(--st-gutter-sm);
+  width: 100%;
+  height: 41px;
+  border: 1px solid var(--st-outline-variant);
+  border-radius: var(--st-radius-md);
+  background: var(--st-surface);
+  padding: 0 var(--st-gutter-lg);
   cursor: pointer;
   box-sizing: border-box;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition: background-color 150ms ease-out, border-color 150ms ease-out;
 }
 
-.register-page .google-button:hover:not(:disabled) {
-  background: #fafafa;
-  border-color: #b5b3c7;
+.google-button:hover:not(:disabled) {
+  background: var(--st-surface-container-low);
+  border-color: var(--st-outline);
 }
 
-.register-page .google-button:active:not(:disabled) {
-  background: #f4f3f8;
+.google-button:active:not(:disabled) {
+  background: #F3F4F6;
 }
 
-.register-page .google-button:focus-visible {
-  outline: 2px solid #4f46e5;
+.google-button:focus-visible {
+  outline: 2px solid var(--st-primary);
   outline-offset: 2px;
 }
 
-.register-page .google-button:disabled {
+.google-button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
 
-.register-page .google-icon {
+.google-icon {
   width: 20px;
   height: 20px;
   flex-shrink: 0;
 }
 
-.register-page .google-text {
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  font-weight: 600;
-  font-size: 15px;
-  line-height: 20px;
-  color: #1b1b24;
+.google-text {
+  font: var(--st-label-lg);
+  color: var(--st-on-surface);
   text-align: center;
   white-space: nowrap;
 }
 
 /* Footer Login Link */
-.register-page .login-link {
+.login-link {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0;
-  margin: 0;
-  font-size: 14px;
-  line-height: 0;
+  gap: var(--st-gutter-xs);
+  margin-top: var(--st-gutter-md);
+  text-align: center;
 }
 
-.register-page .login-text {
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  font-weight: 400;
-  line-height: 21px;
-  color: #464555;
+.login-text {
+  font: var(--st-body-md);
+  color: var(--st-on-surface-variant);
 }
 
-.register-page .login-action {
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  font-weight: 500;
-  line-height: 20px;
-  color: #4f46e5;
+.login-action {
+  font: var(--st-label-md);
+  color: var(--st-primary);
   text-decoration: none;
+  transition: color 150ms ease-out;
 }
 
-.register-page .login-action:hover {
+.login-action:hover {
+  color: var(--st-brand-orange-deep);
   text-decoration: underline;
 }
 
-.register-page .login-action:focus-visible {
-  outline: 2px solid #4f46e5;
+.login-action:focus-visible {
+  outline: 2px solid var(--st-primary);
   outline-offset: 2px;
-  border-radius: 2px;
+  border-radius: var(--st-radius-sm);
 }
 
 /* ==========================================================================
-   RESPONSIVE
+   Responsive
    ========================================================================== */
 
-@media (max-width: 1280px) {
-  .register-page .register-left {
-    width: 50%;
-    min-width: 480px;
+@media (max-width: 1023px) {
+  .register-left-panel {
+    min-height: 60vh;
+  }
+
+  .illustration-svg {
+    max-width: 320px;
+  }
+
+  .benefits-headline {
+    font: var(--st-display-lg-mobile);
+  }
+
+  .benefit-text {
+    font: var(--st-body-md);
   }
 }
 
-@media (max-width: 1024px) {
-  .register-page {
-    flex-direction: column;
-  }
-
-  .register-page .register-left {
-    width: 100%;
-    min-width: 0;
-    min-height: auto;
-    padding: 32px 24px 48px;
+@media (max-width: 640px) {
+  .register-left-panel {
+    padding: var(--st-gutter-xl) var(--st-gutter-lg);
     min-height: 50vh;
   }
 
-  .register-page .register-right {
-    padding: 32px 24px;
-    min-height: auto;
+  .illustration-svg {
+    max-width: 260px;
   }
 
-  .register-page .register-card {
-    padding: 24px;
+  .benefits-headline {
+    font-size: 28px;
+    line-height: 36px;
   }
 
-  .register-page .floating-shapes {
-    display: none;
+  .benefit-item {
+    padding: var(--st-gutter-sm);
+    gap: var(--st-gutter-sm);
   }
 
-  .register-page .bottom-scrim {
-    display: none;
+  .benefit-icon {
+    width: 36px;
+    height: 36px;
   }
 
-  .register-page .illustration-wrapper {
-    padding: 24px 0;
+  .benefit-icon .material-symbols-outlined {
+    font-size: 18px;
   }
 
-  .register-page .benefits-headline {
-    font-size: 32px;
-    line-height: 40px;
+  .benefit-text {
+    font-size: 13px;
+    line-height: 20px;
   }
 
-  .register-page .benefit-text {
-    font-size: 14px;
-    line-height: 21px;
+  .card-wrapper {
+    padding: var(--st-gutter-lg);
+  }
+
+  .input {
+    height: 41px;
+  }
+
+  .google-button {
+    height: 41px;
   }
 }
 
-@media (max-width: 480px) {
-  .register-page .register-left {
-    padding: 24px 16px 32px;
+/* ==========================================================================
+   Reduced Motion / High Contrast
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .error-message,
+  .input,
+  .submit-button,
+  .toggle-password,
+  .terms-link,
+  .login-action,
+  .google-button,
+  .strength-bar {
+    animation: none;
+    transition: none;
+  }
+}
+
+@media (prefers-contrast: high) {
+  .input {
+    border-width: 2px;
   }
 
-  .register-page .register-right {
-    padding: 24px 16px;
+  .input:focus {
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.5);
+    border-width: 2px;
   }
 
-  .register-page .register-card {
-    padding: 20px;
-    border-radius: 12px;
+  .submit-button {
+    border: 2px solid #000;
   }
 
-  .register-page .card-title {
-    font-size: 24px;
-    line-height: 32px;
+  .google-button {
+    border-width: 2px;
   }
 
-  .register-page .card-subtitle {
-    font-size: 13px;
-    line-height: 19px;
+  .card-wrapper {
+    border-width: 2px;
   }
 
-  .register-page .benefits-headline {
-    font-size: 28px;
-    line-height: 36px;
+  .divider-line {
+    background: #000;
+  }
+
+  .benefit-item {
+    border-width: 2px;
   }
 }
