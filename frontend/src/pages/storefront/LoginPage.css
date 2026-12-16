@@ -391,26 +391,30 @@
   height: 20px;
 }
 
-/* Password field with icon on left needs padding adjustment */
-.password-field .input {
+/* Email field with icon on left needs padding adjustment */
+.login-page .form-field:has(.input-icon) .input {
   padding-left: 2.75rem; /* 44px for icon */
 }
 
-.password-field .input-icon {
-  left: var(--st-gutter-md);
-  top: 50%;
-  transform: translateY(-50%);
+/* Password field: normal left padding, extra right padding for toggle button */
+.login-page .password-field .input {
+  padding-left: var(--st-gutter-md);
+  padding-right: 2.75rem;
 }
 
 /* Toggle Password Button */
-.toggle-password {
+.login-page .toggle-password {
   position: absolute;
+  top: 50%;
   right: 6px;
+  transform: translateY(-50%);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  line-height: 0;
   border-radius: var(--st-radius-sm);
   background: transparent;
   border: none;

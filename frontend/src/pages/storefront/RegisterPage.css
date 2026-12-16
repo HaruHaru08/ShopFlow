@@ -405,19 +405,29 @@
 }
 
 /* Email field with icon on left needs padding adjustment */
-.form-field:has(.input-icon) .input {
+.register-page .form-field:has(.input-icon) .input {
   padding-left: 2.75rem; /* 44px for icon */
 }
 
+/* Password fields: normal left padding, extra right padding for toggle button */
+.register-page .password-field .input {
+  padding-left: var(--st-gutter-md);
+  padding-right: 2.75rem;
+}
+
 /* Toggle Password Button */
-.toggle-password {
+.register-page .toggle-password {
   position: absolute;
+  top: 50%;
   right: 6px;
+  transform: translateY(-50%);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  line-height: 0;
   border-radius: var(--st-radius-sm);
   background: transparent;
   border: none;
