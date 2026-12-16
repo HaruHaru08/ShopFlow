@@ -33,6 +33,20 @@ Hoàn tất khung dự án: Spring Boot + React/TS/Vite + MySQL 8 + Flyway + Doc
 3. Việc tiếp theo của dự án: nối API thật cho các page còn mock (ProfilePage, ShopPage, AdminShopsPage, AdminCategoriesPage — xem mục "3 Bước ưu tiên" dưới) hoặc setup CI/CD GitHub Actions
 4. Cách chạy lại e2e: `docker compose -p shopflow-auth-test -f docker-compose.test.yml up -d --build` (env: JWT_PRIVATE_KEY, JWT_PUBLIC_KEY, SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD) → checklist `docs/superpowers/plans/auth-e2e-checklist.md` → `down -v`
 
+### ⚠️ Rủi ro đã ghi nhận (fix `d149d1f`): rotate giữ 2 connection DB
+- `rotate()` chạy tx REQUIRES_NEW → trong lúc rotate, request giữ 1 connection tx ngoài (refresh, nhàn rỗi chỉ chờ) + 1 connection tx trong (khoá pessimistic + UPDATE). Tức mỗi request refresh tạm thời dùng 2 connection.
+- Rủi ro: tải cao (≈ nửa pool đồng thời đang refresh) → pool cạn, tx trong chờ connection trong khi tx ngoài giữ connection không nhả → deadlock pool (mặc định Hikari 10, threshold ~5 refresh đồng thời).
+- Cách xử lý khi cần: (a) tăng Hikari `maximum-pool-size` (10→20), hoặc (b) bỏ `@Transactional` trên `AccountService.refresh()`, tự mở tx riêng cho phần sau rotate (re-fetch user + sinh access token) để tx ngoài không mở connection trước khi vào rotate. Hiện tại (demo/tải thấp): không làm gì.
+
+### 📋 Deferred minors (chép từ ledger `.superpowers/sdd/2026-12-15-auth-real-data/progress.md` trước khi xóa workspace)
+- #3 JWKS cache lớn vô hạn (~150KB/năm; Google xoay key ~tuần) — không đáng trong vòng đời demo
+- #6 field `email` của DTO nhận cả SĐT (comment DTO; chỉ frontend nội bộ dùng)
+- #7 401 shape không RFC 7807 (code dùng ApiResponse đồng nhất toàn dự án — đổi riêng 401 gây lệch hai chuẩn)
+- #8 cookie malformed vẫn hit DB (fail-closed an toàn, chỉ tốn 1 query)
+- #9 CORS split không trim (env dự án không có dấu cách sau dấu phẩy)
+- (Ruling Task 2) TTL cookie refresh sau rotation cố định 7 ngày, không nhớ rememberMe gốc — gỡ khi lưu TTL vào bảng refresh_token
+- (Ruling Task 6) Grace window 30s: phát hiện đánh cắp trễ 30s — kẻ trộm dùng token cũ trong 30s chỉ nhận 401, không kích hoạt revoke chuỗi
+
 ---
 
 ## ✅ Đã hoàn thành (Session Updates)
