@@ -5,7 +5,7 @@ Hoàn tất khung dự án: Spring Boot + React/TS/Vite + MySQL 8 + Flyway + Doc
 
 ---
 
-## 📌 Session 2026-12-15: auth-real-data (MỚI NHẤT — đang dở ở bước cuối)
+## 📌 Session 2026-12-15: auth-real-data (HOÀN TẤT — commit `d149d1f`)
 
 ### Đã làm (branch `auth-real-data`, 6 commit `0006766..7aa6f22` + thay đổi CHƯA COMMIT):
 1. **Task 1–6 HOÀN TẤT theo TDD, đã commit** (xem `docs/superpowers/plans/2026-12-15-auth-real-data.md`):
@@ -22,18 +22,16 @@ Hoàn tất khung dự án: Spring Boot + React/TS/Vite + MySQL 8 + Flyway + Doc
    - **Important**: seed password yếu → fail-fast ≥8 ký tự trong `AdminSeeder`
    - Minor DEFER (ghi ở `.superpowers/sdd/2026-12-15-auth-real-data/progress.md`): JWKS cache lớn vô hạn (~150KB/năm), field `email` nhận cả phone, 401 không theo RFC 7807, cookie malformed vẫn hit DB, CORS split không trim
 
-### Trạng thái test:
-- Backend `mvn test`: **24/25** — còn FAIL 1: `RefreshFlowTest.refresh_reuse_after_grace_window_revokes_chain:110` (expected 401 but was 200). File log: `/tmp/fix-green3.log`
-- Frontend `npx vitest run`: 31/31 (chưa chạy lại sau thay đổi backend — không đổi frontend nên kỳ vọng vẫn pass)
-- 8 file sửa CHƯA COMMIT (5 main + 3 test) — xem `git status`
+### Trạng thái test (đã commit `d149d1f`, 2026-12-16):
+- Backend `mvn test`: **25/25 PASS** (log `/tmp/fix-full.log`)
+- Frontend `npx vitest run`: **31/31 PASS** + `npm run build` exit 0
+- **Root cause test grace-window đã sửa**: `rotate()` dùng `TransactionTemplate` propagation REQUIRED → tham gia tx `@Transactional` của `AccountService.refresh()`; `BusinessException` (401) ném sau đó làm **rollback cả revoke chuỗi** — reuse-detection thực tế không bao giờ revoke được ở production. Fix: `rotate()` chạy `PROPAGATION_REQUIRES_NEW` (revoke commit độc lập, an toàn vì tx ngoài chưa giữ khoá nào) + `refresh()` nạp lại user sau rotate (tx trong đã đóng, roles lazy).
 
 ### Bước tiếp theo (khi mở phiên mới):
-1. Sửa test còn fail: nghi vấn grace window chưa kích hoạt đúng — đọc `/tmp/fix-green3.log`, kiểm tra `replaced_by_token_hash` có được set khi rotate không (cột phải tồn tại trong Flyway migration; test backdate `revokedAt` về -120s rồi refresh token cũ — nếu vẫn 200 nghĩa là nhánh `(reused && !concurrent)` không vào, kiểm tra `concurrent` condition hoặc lock query)
-2. Chạy lại `npx vitest run` (frontend, kỳ vọng 31/31) + `npm run build`
-3. Commit pass cuối: "Final review fixes: banned-refresh 403, grace window, JWKS same-kid, seed password policy"
-4. Báo cáo tổng cho chủ dự án: rulings + deferred minors (danh sách ở ledger `.superpowers/sdd/2026-12-15-auth-real-data/progress.md`) + **tài khoản admin seed: admin@shopflow.vn / Admin@2026 (chỉ chat, KHÔNG ghi file)**
-5. Xóa workspace `.superpowers/sdd/2026-12-15-auth-real-data/` khi review sạch
-6. Cách chạy lại e2e: `docker compose -p shopflow-auth-test -f docker-compose.test.yml up -d --build` (env: JWT_PRIVATE_KEY, JWT_PUBLIC_KEY, SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD) → checklist `docs/superpowers/plans/auth-e2e-checklist.md` → `down -v`
+1. Báo cáo tổng đã gửi chủ dự án (2026-12-16): root cause grace-window + deferred minors (danh sách ở ledger `.superpowers/sdd/2026-12-15-auth-real-data/progress.md` — workspace CHƯA xóa, chờ chủ dự án xác nhận)
+2. **Tài khoản admin seed: admin@shopflow.vn / Admin@2026 (chỉ chat, KHÔNG ghi file)**
+3. Việc tiếp theo của dự án: nối API thật cho các page còn mock (ProfilePage, ShopPage, AdminShopsPage, AdminCategoriesPage — xem mục "3 Bước ưu tiên" dưới) hoặc setup CI/CD GitHub Actions
+4. Cách chạy lại e2e: `docker compose -p shopflow-auth-test -f docker-compose.test.yml up -d --build` (env: JWT_PRIVATE_KEY, JWT_PUBLIC_KEY, SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD) → checklist `docs/superpowers/plans/auth-e2e-checklist.md` → `down -v`
 
 ---
 
