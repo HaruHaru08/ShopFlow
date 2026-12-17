@@ -1,527 +1,719 @@
-import { useState, useMemo, useCallback } from 'react';
-import { Link } from 'react-router';
+import { useState, useEffect, useRef } from 'react';
+import './AdminProductsPage.css';
+
+type ViewMode = 'table' | 'grid';
+type ProductStatus = 'all' | 'active' | 'reported' | 'hidden';
 
 interface Product {
-  id: string;
+  id: number;
   name: string;
-  sku: string;
-  shop: string;
-  shopId: string;
+  thumbnail: string;
+  shopId: number;
+  shopName: string;
+  shopAvatar: string;
   category: string;
   price: number;
-  originalPrice: number;
-  stock: number;
-  sold: number;
-  status: 'pending' | 'approved' | 'rejected' | 'draft';
-  images: string[];
-  updatedAt: string;
+  originalPrice?: number;
+  reportCount: number;
+  status: 'active' | 'hidden' | 'pending' | 'reported';
+  createdAt: string;
+  skuCount: number;
+  totalStock: number;
+  soldCount: number;
+  rating: number;
+  reviewCount: number;
 }
 
-const mockProducts: Product[] = [
-  {
-    id: '1',
-    name: 'Áo thun nam Basic Premium',
-    sku: 'ATN-BP-001',
-    shop: 'Shop Thời Trang Nam',
-    shopId: 'shop-1',
-    category: 'Thời trang nam',
-    price: 199000,
-    originalPrice: 299000,
-    stock: 150,
-    sold: 1250,
-    status: 'approved',
-    images: ['https://picsum.photos/seed/product1/200/200'],
-    updatedAt: '2025-01-15',
-  },
-  {
-    id: '2',
-    name: 'Váy hoa cổ điển',
-    sku: 'VHC-002',
-    shop: 'Boutique Nữ',
-    shopId: 'shop-2',
-    category: 'Thời trang nữ',
-    price: 450000,
-    originalPrice: 650000,
-    stock: 8,
-    sold: 320,
-    status: 'pending',
-    images: ['https://picsum.photos/seed/product2/200/200'],
-    updatedAt: '2025-01-14',
-  },
-  {
-    id: '3',
-    name: 'Sneaker chạy bộ Pro',
-    sku: 'SCP-003',
-    shop: 'Giày Thể Thao',
-    shopId: 'shop-3',
-    category: 'Giày dép',
-    price: 1200000,
-    originalPrice: 1500000,
-    stock: 0,
-    sold: 890,
-    status: 'approved',
-    images: ['https://picsum.photos/seed/product3/200/200'],
-    updatedAt: '2025-01-13',
-  },
-  {
-    id: '4',
-    name: 'Túi xách da thật',
-    sku: 'TXD-004',
-    shop: 'Phụ Kiện Cao Cấp',
-    shopId: 'shop-4',
-    category: 'Phụ kiện',
-    price: 2800000,
-    originalPrice: 3500000,
-    stock: 12,
-    sold: 56,
-    status: 'rejected',
-    images: ['https://picsum.photos/seed/product4/200/200'],
-    updatedAt: '2025-01-12',
-  },
-  {
-    id: '5',
-    name: 'Đồng hồ thông minh X5',
-    sku: 'DHT-X5',
-    shop: 'Tech Gear',
-    shopId: 'shop-5',
-    category: 'Điện tử',
-    price: 3500000,
-    originalPrice: 4200000,
-    stock: 25,
-    sold: 200,
-    status: 'approved',
-    images: ['https://picsum.photos/seed/product5/200/200'],
-    updatedAt: '2025-01-11',
-  },
-  {
-    id: '6',
-    name: 'Quần jean nam slimfit',
-    sku: 'QJN-SF-006',
-    shop: 'Shop Thời Trang Nam',
-    shopId: 'shop-1',
-    category: 'Thời trang nam',
-    price: 350000,
-    originalPrice: 499000,
-    stock: 45,
-    sold: 410,
-    status: 'draft',
-    images: ['https://picsum.photos/seed/product6/200/200'],
-    updatedAt: '2025-01-10',
-  },
-  {
-    id: '7',
-    name: 'Áo khoác gió nữ',
-    sku: 'AKG-007',
-    shop: 'Boutique Nữ',
-    shopId: 'shop-2',
-    category: 'Thời trang nữ',
-    price: 550000,
-    originalPrice: 799000,
-    stock: 30,
-    sold: 180,
-    status: 'pending',
-    images: ['https://picsum.photos/seed/product7/200/200'],
-    updatedAt: '2025-01-09',
-  },
-  {
-    id: '8',
-    name: 'Balo laptop 15.6 inch',
-    sku: 'BLT-008',
-    shop: 'Phụ Kiện Cao Cấp',
-    shopId: 'shop-4',
-    category: 'Phụ kiện',
-    price: 450000,
-    originalPrice: 599000,
-    stock: 60,
-    sold: 320,
-    status: 'approved',
-    images: ['https://picsum.photos/seed/product8/200/200'],
-    updatedAt: '2025-01-08',
-  },
-  {
-    id: '9',
-    name: 'Tai nghe Bluetooth Pro',
-    sku: 'TNB-009',
-    shop: 'Tech Gear',
-    shopId: 'shop-5',
-    category: 'Điện tử',
-    price: 890000,
-    originalPrice: 1200000,
-    stock: 5,
-    sold: 150,
-    status: 'rejected',
-    images: ['https://picsum.photos/seed/product9/200/200'],
-    updatedAt: '2025-01-07',
-  },
-  {
-    id: '10',
-    name: 'Sơ mi trắng cơ bản',
-    sku: 'SMT-010',
-    shop: 'Shop Thời Trang Nam',
-    shopId: 'shop-1',
-    category: 'Thời trang nam',
-    price: 280000,
-    originalPrice: 399000,
-    stock: 80,
-    sold: 520,
-    status: 'approved',
-    images: ['https://picsum.photos/seed/product10/200/200'],
-    updatedAt: '2025-01-06',
-  },
+const MOCK_PRODUCTS: Product[] = [
+  { id: 1, name: 'Tai nghe Bluetooth Sony WH-1000XM5', thumbnail: '🎧', shopId: 1, shopName: 'TechZone VN', shopAvatar: 'TZ', category: 'Điện tử', price: 7990000, originalPrice: 8990000, reportCount: 12, status: 'reported', createdAt: '2024-01-15', skuCount: 3, totalStock: 45, soldCount: 234, rating: 4.8, reviewCount: 156 },
+  { id: 2, name: 'Serum Vitamin C 30ml - Lumina Beauty', thumbnail: '💧', shopId: 2, shopName: 'Lumina Beauty', shopAvatar: 'LB', category: 'Làm đẹp', price: 450000, originalPrice: 550000, reportCount: 3, status: 'active', createdAt: '2024-01-10', skuCount: 1, totalStock: 200, soldCount: 890, rating: 4.6, reviewCount: 342 },
+  { id: 3, name: 'Bộ nồi đáy đúc 3 món Sunhouse', thumbnail: '🍲', shopId: 3, shopName: 'Gia Dụng Xanh Official', shopAvatar: 'GD', category: 'Nhà cửa & Đời sống', price: 1290000, reportCount: 0, status: 'active', createdAt: '2024-01-08', skuCount: 1, totalStock: 50, soldCount: 67, rating: 4.9, reviewCount: 89 },
+  { id: 4, name: 'Áo thun nam Basic cotton 100%', thumbnail: '👕', shopId: 4, shopName: 'Fashion Hub', shopAvatar: 'FH', category: 'Thời trang', price: 199000, originalPrice: 299000, reportCount: 8, status: 'reported', createdAt: '2024-01-12', skuCount: 6, totalStock: 300, soldCount: 1200, rating: 4.3, reviewCount: 234 },
+  { id: 5, name: 'Máy xay sinh tố Philips HR2041', thumbnail: '🥤', shopId: 1, shopName: 'TechZone VN', shopAvatar: 'TZ', category: 'Điện tử', price: 890000, reportCount: 0, status: 'active', createdAt: '2024-01-05', skuCount: 2, totalStock: 30, soldCount: 45, rating: 4.7, reviewCount: 78 },
+  { id: 6, name: 'Kem dưỡng da ban ngày SPF50+', thumbnail: '☀️', shopId: 2, shopName: 'Lumina Beauty', shopAvatar: 'LB', category: 'Làm đẹp', price: 320000, reportCount: 15, status: 'reported', createdAt: '2024-01-18', skuCount: 1, totalStock: 150, soldCount: 567, rating: 4.5, reviewCount: 189 },
+  { id: 7, name: 'Đồng hồ thông minh Apple Watch SE', thumbnail: '⌚', shopId: 1, shopName: 'TechZone VN', shopAvatar: 'TZ', category: 'Điện tử', price: 5990000, reportCount: 0, status: 'active', createdAt: '2024-01-03', skuCount: 4, totalStock: 25, soldCount: 89, rating: 4.9, reviewCount: 234 },
+  { id: 8, name: 'Váy đầm chữ A họa tiết hoa', thumbnail: '👗', shopId: 4, shopName: 'Fashion Hub', shopAvatar: 'FH', category: 'Thời trang', price: 350000, reportCount: 0, status: 'hidden', createdAt: '2024-01-01', skuCount: 8, totalStock: 0, soldCount: 0, rating: 0, reviewCount: 0 },
+  { id: 9, name: 'Bình giữ nhiệt Inox 500ml', thumbnail: '🍶', shopId: 3, shopName: 'Gia Dụng Xanh Official', shopAvatar: 'GD', category: 'Nhà cửa & Đời sống', price: 280000, reportCount: 2, status: 'active', createdAt: '2024-01-07', skuCount: 4, totalStock: 200, soldCount: 445, rating: 4.6, reviewCount: 156 },
+  { id: 10, name: 'Son môi matte lâu trôi 12h', thumbnail: '💄', shopId: 2, shopName: 'Lumina Beauty', shopAvatar: 'LB', category: 'Làm đẹp', price: 180000, reportCount: 0, status: 'active', createdAt: '2024-01-14', skuCount: 12, totalStock: 500, soldCount: 1200, rating: 4.4, reviewCount: 89 },
 ];
 
-const statusOptions = [
-  { value: 'all', label: 'Tất cả trạng thái' },
-  { value: 'pending', label: 'Chờ duyệt' },
-  { value: 'approved', label: 'Đã duyệt' },
-  { value: 'rejected', label: 'Từ chối' },
-  { value: 'draft', label: 'Nháp' },
-] as const;
-
-const ITEMS_PER_PAGE = 10;
-
-function getStatusClass(status: Product['status']): string {
-  switch (status) {
-    case 'approved': return 'status-approved';
-    case 'pending': return 'status-pending';
-    case 'rejected': return 'status-rejected';
-    case 'draft': return 'status-draft';
-    default: return '';
-  }
-}
-
-function getStatusLabel(status: Product['status']): string {
-  switch (status) {
-    case 'approved': return 'Đã duyệt';
-    case 'pending': return 'Chờ duyệt';
-    case 'rejected': return 'Từ chối';
-    case 'draft': return 'Nháp';
-    default: return status;
-  }
-}
+const CATEGORIES = ['Tất cả', 'Điện tử', 'Thời trang', 'Làm đẹp', 'Nhà cửa & Đời sống'];
+const SHOPS = ['Tất cả', 'TechZone VN', 'Lumina Beauty', 'Gia Dụng Xanh Official', 'Fashion Hub'];
 
 export default function AdminProductsPage() {
-  const [products, setProducts] = useState<Product[]>(mockProducts);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [viewMode, setViewMode] = useState<ViewMode>('table');
+  const [activeTab, setActiveTab] = useState<ProductStatus>('all');
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | Product['status']>('all');
-  const [categoryFilter, setCategoryFilter] = useState<string>('all');
-  const [viewMode, setViewMode] = useState<'table' | 'grid'>('table');
+  const [categoryFilter, setCategoryFilter] = useState(0);
+  const [shopFilter, setShopFilter] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+  const [openDropdownId, setOpenDropdownId] = useState<number | null>(null);
+  const [modal, setModal] = useState<{ type: 'hide' | 'bulk-hide'; product: Product | null } | null>(null);
+  const [hideReason, setHideReason] = useState('');
+  const [drawerProduct, setDrawerProduct] = useState<Product | null>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const categories = useMemo(() => Array.from(new Set(products.map(p => p.category))).sort(), [products]);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setProducts(MOCK_PRODUCTS);
+      setLoading(false);
+    }, 400);
+    return () => clearTimeout(timer);
+  }, []);
 
-  const filteredProducts = useMemo(() => {
-    return products.filter(p => {
-      const matchesSearch = p.name.toLowerCase().includes(search.toLowerCase()) ||
-        p.sku.toLowerCase().includes(search.toLowerCase()) ||
-        p.shop.toLowerCase().includes(search.toLowerCase());
-      const matchesStatus = statusFilter === 'all' || p.status === statusFilter;
-      const matchesCategory = categoryFilter === 'all' || p.category === categoryFilter;
-      return matchesSearch && matchesStatus && matchesCategory;
-    });
-  }, [products, search, statusFilter, categoryFilter]);
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setOpenDropdownId(null);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
-  const totalPages = Math.ceil(filteredProducts.length / ITEMS_PER_PAGE);
-  const paginatedProducts = useMemo(() => {
-    const start = (currentPage - 1) * ITEMS_PER_PAGE;
-    return filteredProducts.slice(start, start + ITEMS_PER_PAGE);
-  }, [filteredProducts, currentPage]);
+  const getStatusLabel = (status: string) => {
+    const labels: Record<string, string> = {
+      active: 'Đang hiển thị',
+      hidden: 'Đã ẩn',
+      pending: 'Chờ duyệt',
+      reported: 'Bị báo cáo',
+    };
+    return labels[status] || status;
+  };
+
+  const getStatusClass = (status: string) => {
+    const classes: Record<string, string> = {
+      active: 'status-success',
+      hidden: 'status-neutral',
+      pending: 'status-warning',
+      reported: 'status-danger',
+    };
+    return classes[status] || 'status-neutral';
+  };
+
+  const filteredProducts = products.filter((product) => {
+    const matchesSearch = product.name.toLowerCase().includes(search.toLowerCase()) ||
+      product.shopName.toLowerCase().includes(search.toLowerCase());
+    const matchesCategory = categoryFilter === 0 || product.category === CATEGORIES[categoryFilter];
+    const matchesShop = shopFilter === 0 || product.shopName === SHOPS[shopFilter];
+    const matchesTab = activeTab === 'all' ||
+      (activeTab === 'active' && product.status === 'active') ||
+      (activeTab === 'reported' && product.status === 'reported') ||
+      (activeTab === 'hidden' && product.status === 'hidden');
+    return matchesSearch && matchesCategory && matchesShop && matchesTab;
+  });
+
+  const tabCounts = {
+    all: products.length,
+    active: products.filter(p => p.status === 'active').length,
+    reported: products.filter(p => p.status === 'reported').length,
+    hidden: products.filter(p => p.status === 'hidden').length,
+  };
+
+  const itemsPerPage = 10;
+  const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+  const paginatedProducts = filteredProducts.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
 
   const isAllSelected = paginatedProducts.length > 0 && paginatedProducts.every(p => selectedIds.has(p.id));
 
-  const toggleSelectAll = useCallback(() => {
-    setSelectedIds(prev => {
-      if (isAllSelected) return new Set();
-      const next = new Set(prev);
-      paginatedProducts.forEach(p => next.add(p.id));
-      return next;
-    });
-  }, [isAllSelected, paginatedProducts]);
+  const toggleSelectAll = () => {
+    if (isAllSelected) {
+      setSelectedIds(prev => {
+        const next = new Set(prev);
+        paginatedProducts.forEach(p => next.delete(p.id));
+        return next;
+      });
+    } else {
+      setSelectedIds(prev => {
+        const next = new Set(prev);
+        paginatedProducts.forEach(p => next.add(p.id));
+        return next;
+      });
+    }
+  };
 
-  const toggleSelect = useCallback((id: string) => {
+  const toggleSelect = (id: number) => {
     setSelectedIds(prev => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
       return next;
     });
-  }, []);
+  };
 
-  const handleBulkApprove = useCallback(() => {
-    setProducts(prev => prev.map(p => selectedIds.has(p.id) ? { ...p, status: 'approved' } : p));
-    setSelectedIds(new Set());
-  }, [selectedIds]);
+  const formatPrice = (price: number) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(price);
 
-  const handleBulkReject = useCallback(() => {
-    setProducts(prev => prev.map(p => selectedIds.has(p.id) ? { ...p, status: 'rejected' } : p));
-    setSelectedIds(new Set());
-  }, [selectedIds]);
+  const openModal = (type: 'hide' | 'bulk-hide', product?: Product) => {
+    setModal({ type, product: product || null });
+    setHideReason('');
+    setOpenDropdownId(null);
+  };
 
-  function renderTableView() {
-    return (
-      <>
-        {paginatedProducts.length > 0 ? (
+  const closeModal = () => setModal(null);
+
+  const confirmHide = () => {
+    if (!modal) return;
+    const { type, product } = modal;
+    const selected = Array.from(selectedIds);
+
+    if (type === 'hide' && product) {
+      setProducts(prev => prev.map(p => p.id === product.id ? { ...p, status: 'hidden' as const } : p));
+    } else if (type === 'bulk-hide') {
+      setProducts(prev => prev.map(p => selected.includes(p.id) ? { ...p, status: 'hidden' as const } : p));
+      setSelectedIds(new Set());
+    }
+    closeModal();
+    // TODO: Call API to hide product(s)
+  };
+
+  const openDrawer = (product: Product) => {
+    setDrawerProduct(product);
+    setOpenDropdownId(null);
+  };
+
+  const closeDrawer = () => setDrawerProduct(null);
+
+  const renderSkeleton = () => (
+    <div className="admin-products-page" aria-busy="true">
+      <header className="page-header">
+        <div className="header-left">
+          <div className="skeleton page-title"></div>
+          <div className="skeleton page-subtitle"></div>
+        </div>
+      </header>
+      <div className="toolbar">
+        <div className="toolbar-left">
+          <div className="view-toggle skeleton"></div>
+          <div className="search-box skeleton" style={{ width: '320px' }}></div>
+          <div className="filter-select skeleton" style={{ width: '180px' }}></div>
+          <div className="filter-select skeleton" style={{ width: '180px' }}></div>
+        </div>
+      </div>
+      <div className="table-card">
+        <div className="tabs skeleton"></div>
+        <div className="toolbar-inner">
+          <div className="skeleton" style={{ width: '100%', height: '48px' }}></div>
+        </div>
+        {viewMode === 'table' ? (
           <div className="table-wrapper">
             <table className="data-table">
               <thead>
                 <tr>
-                  <th style={{ width: '48px' }}>
-                    <input type="checkbox" checked={isAllSelected} onChange={toggleSelectAll} aria-label="Chọn tất cả" />
-                  </th>
-                  <th className="product-col" style={{ minWidth: '280px' }}>Sản phẩm</th>
-                  <th>Shop</th>
-                  <th>Danh mục</th>
-                  <th className="price-col">Giá</th>
-                  <th className="stock-col">Tồn kho</th>
-                  <th className="text-center sold-col">Đã bán</th>
-                  <th className="status-col">Trạng thái</th>
-                  <th className="date-col">Cập nhật</th>
-                  <th className="actions-col">Thao tác</th>
+                  {['', 'Sản phẩm', 'Shop', 'Danh mục', 'Giá', 'Lượt báo cáo', 'Trạng thái', 'Hành động'].map((_, i) => (
+                    <th key={i} className="skeleton"></th>
+                  ))}
                 </tr>
               </thead>
               <tbody>
-                {paginatedProducts.map((product) => (
-                  <tr key={product.id} className={selectedIds.has(product.id) ? 'selected' : ''}>
-                    <td className="checkbox-col">
-                      <input type="checkbox" checked={selectedIds.has(product.id)} onChange={() => toggleSelect(product.id)} />
-                    </td>
-                    <td className="product-col">
-                      <div className="product-cell">
-                        <div className="product-image">
-                          {product.images[0] ? (
-                            <img src={product.images[0]} alt={product.name} />
-                          ) : (
-                            <span className="material-symbols-outlined">image</span>
-                          )}
-                        </div>
-                        <div className="product-info">
-                          <Link to={`/admin/products/${product.id}`} className="product-name">{product.name}</Link>
-                          <span className="product-sku">{product.sku}</span>
-                        </div>
-                      </div>
-                    </td>
-                    <td>
-                      <Link to={`/admin/shops/${product.shopId}`} className="shop-link">{product.shop}</Link>
-                    </td>
-                    <td>
-                      <span className="category-badge">{product.category}</span>
-                    </td>
-                    <td className="price-col">
-                      <div className="price-info">
-                        <span className="current-price">{product.price.toLocaleString('vi-VN')} ₫</span>
-                        {product.originalPrice > product.price && (
-                          <span className="original-price">{product.originalPrice.toLocaleString('vi-VN')} ₫</span>
-                        )}
-                      </div>
-                    </td>
-                    <td className="stock-col">
-                      <span className={`stock-value ${product.stock === 0 ? 'out-of-stock' : product.stock < 10 ? 'low-stock' : ''}`}>
-                        {product.stock}
-                      </span>
-                    </td>
-                    <td className="text-center sold-col">{product.sold.toLocaleString('vi-VN')}</td>
-                    <td className="status-col">
-                      <span className={`status-badge ${getStatusClass(product.status)}`}>
-                        {getStatusLabel(product.status)}
-                      </span>
-                    </td>
-                    <td className="date-col">{product.updatedAt}</td>
-                    <td className="actions-col">
-                      <div className="action-menu">
-                        <button type="button" className="action-trigger" aria-label="More actions">
-                          <span className="material-symbols-outlined">more_vert</span>
-                        </button>
-                        <div className="action-dropdown">
-                          <Link to={`/admin/products/${product.id}`} className="action-item">
-                            <span className="material-symbols-outlined">visibility</span>
-                            Xem chi tiết
-                          </Link>
-                          <Link to={`/admin/products/${product.id}/edit`} className="action-item">
-                            <span className="material-symbols-outlined">edit</span>
-                            Chỉnh sửa
-                          </Link>
-                          <hr className="action-divider" />
-                          {product.status === 'pending' && (
-                            <>
-                              <button type="button" className="action-item action-approve" onClick={() => setProducts(prev => prev.map(p => p.id === product.id ? { ...p, status: 'approved' } : p))}>
-                                <span className="material-symbols-outlined">check_circle</span>
-                                Duyệt
-                              </button>
-                              <button type="button" className="action-item action-reject" onClick={() => setProducts(prev => prev.map(p => p.id === product.id ? { ...p, status: 'rejected' } : p))}>
-                                <span className="material-symbols-outlined">cancel</span>
-                                Từ chối
-                              </button>
-                            </>
-                          )}
-                          {product.status === 'rejected' && (
-                            <button type="button" className="action-item" onClick={() => setProducts(prev => prev.map(p => p.id === product.id ? { ...p, status: 'pending' } : p))}>
-                              <span className="material-symbols-outlined">refresh</span>
-                              Gửi duyệt lại
-                            </button>
-                          )}
-                          <hr className="action-divider" />
-                          <button type="button" className="action-item action-delete" onClick={() => {
-                            if (window.confirm(`Xóa sản phẩm "${product.name}"?`)) {
-                              setProducts(prev => prev.filter(p => p.id !== product.id));
-                            }
-                          }}>
-                            <span className="material-symbols-outlined">delete</span>
-                            Xóa
-                          </button>
-                        </div>
-                      </div>
-                    </td>
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <tr key={i}>
+                    {Array.from({ length: 8 }).map((_, j) => (
+                      <td key={j}><div className="skeleton" style={{ height: '16px', width: j === 1 ? '180px' : j === 2 ? '120px' : j === 3 ? '100px' : '80px' }} /></td>
+                    ))}
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         ) : (
-          <div className="empty-state">
-            <span className="material-symbols-outlined">inventory_2</span>
-            <p>Không tìm thấy sản phẩm nào</p>
-          </div>
-        )}
-      </>
-    );
-  }
-
-  function renderGridView() {
-    return (
-      <div className="grid-wrapper">
-        {paginatedProducts.length > 0 ? (
-          <div className="product-grid">
-            {paginatedProducts.map((product) => (
-              <article key={product.id} className={`product-card ${selectedIds.has(product.id) ? 'selected' : ''}`}>
-                <div className="product-card-image">
-                  <input type="checkbox" className="card-checkbox" checked={selectedIds.has(product.id)} onChange={() => toggleSelect(product.id)} />
-                  {product.images[0] ? (
-                    <img src={product.images[0]} alt={product.name} />
-                  ) : (
-                    <div className="placeholder-image"><span className="material-symbols-outlined">image</span></div>
-                  )}
-                  <span className={`status-badge ${getStatusClass(product.status)} card-status`}>
-                    {getStatusLabel(product.status)}
-                  </span>
-                </div>
-                <div className="product-card-body">
-                  <Link to={`/admin/products/${product.id}`} className="product-card-name">{product.name}</Link>
-                  <div className="product-card-meta">
-                    <span className="product-card-shop">{product.shop}</span>
-                    <span className="product-card-category">{product.category}</span>
-                  </div>
-                  <div className="product-card-price">
-                    <span className="product-card-current">{product.price.toLocaleString('vi-VN')} ₫</span>
-                    {product.originalPrice > product.price && (
-                      <span className="product-card-original">{product.originalPrice.toLocaleString('vi-VN')} ₫</span>
-                    )}
-                  </div>
-                  <div className="product-card-stats">
-                    <span className={`stock-badge ${product.stock === 0 ? 'out' : product.stock < 10 ? 'low' : ''}`}>
-                      <span className="material-symbols-outlined">inventory</span>
-                      {product.stock}
-                    </span>
-                    <span className="sold-badge">
-                      <span className="material-symbols-outlined">shopping_cart</span>
-                      {product.sold.toLocaleString('vi-VN')}
-                    </span>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        ) : (
-          <div className="empty-state">
-            <span className="material-symbols-outlined">inventory_2</span>
-            <p>Không tìm thấy sản phẩm nào</p>
-          </div>
+          <div className="grid-wrapper skeleton" style={{ minHeight: '400px' }}></div>
         )}
       </div>
-    );
-  }
+    </div>
+  );
+
+  if (loading) return renderSkeleton();
 
   return (
-    <section className="admin-products">
+    <section className="admin-products-page">
       <header className="page-header">
         <div className="header-left">
-          <h1>Kiểm duyệt sản phẩm</h1>
-          <p className="page-desc">Quản lý và duyệt các sản phẩm của người bán</p>
-        </div>
-        <div className="header-right">
-          <button type="button" className="btn btn-primary">
-            <span className="material-symbols-outlined">add</span>
-            Thêm sản phẩm
-          </button>
+          <h1 className="page-title">Kiểm duyệt sản phẩm</h1>
+          <p className="page-subtitle">Xem và ẩn các sản phẩm vi phạm quy định của sàn.</p>
         </div>
       </header>
 
-      {selectedIds.size > 0 && (
-        <div className="bulk-actions-bar">
-          <span className="selected-count">Đã chọn {selectedIds.size} sản phẩm</span>
-          <div className="bulk-buttons">
-            <button type="button" className="btn btn-success" onClick={handleBulkApprove}>
-              <span className="material-symbols-outlined">check_circle</span>
-              Duyệt ({selectedIds.size})
-            </button>
-            <button type="button" className="btn btn-danger" onClick={handleBulkReject}>
-              <span className="material-symbols-outlined">cancel</span>
-              Từ chối ({selectedIds.size})
-            </button>
-            <button type="button" className="btn btn-ghost" onClick={() => setSelectedIds(new Set())}>
-              Hủy chọn
-            </button>
-          </div>
-        </div>
-      )}
-
       <div className="toolbar">
         <div className="toolbar-left">
+          <div role="group" aria-label="Chế độ hiển thị" className="view-toggle">
+            <button
+              type="button"
+              aria-pressed={viewMode === 'table'}
+              className={`view-btn ${viewMode === 'table' ? 'active' : ''}`}
+              onClick={() => setViewMode('table')}
+            >
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line>
+                <line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line>
+              </svg>
+              <span>Bảng</span>
+            </button>
+            <button
+              type="button"
+              aria-pressed={viewMode === 'grid'}
+              className={`view-btn ${viewMode === 'grid' ? 'active' : ''}`}
+              onClick={() => setViewMode('grid')}
+            >
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect>
+              </svg>
+              <span>Lưới</span>
+            </button>
+          </div>
+
           <div className="search-box">
-            <span className="material-symbols-outlined">search</span>
-            <input type="text" placeholder="Tìm kiếm tên, SKU, shop..." value={search} onChange={(e) => setSearch(e.target.value)} className="search-input" />
+            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="search"
+              placeholder="Tìm tên sản phẩm hoặc shop…"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              className="search-input"
+              aria-label="Tìm tên sản phẩm hoặc shop"
+            />
           </div>
-          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as 'all' | Product['status'])} className="filter-select">
-            {statusOptions.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
+
+          <select
+            value={categoryFilter}
+            onChange={e => setCategoryFilter(Number(e.target.value))}
+            className="filter-select"
+            aria-label="Lọc danh mục"
+          >
+            {CATEGORIES.map((cat, i) => <option key={cat} value={i}>{cat}</option>)}
           </select>
-          <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)} className="filter-select">
-            <option value="all">Tất cả danh mục</option>
-            {categories.map(cat => <option key={cat} value={cat}>{cat}</option>)}
+
+          <select
+            value={shopFilter}
+            onChange={e => setShopFilter(Number(e.target.value))}
+            className="filter-select"
+            aria-label="Lọc shop"
+          >
+            {SHOPS.map((shop, i) => <option key={shop} value={i}>{shop}</option>)}
           </select>
-        </div>
-        <div className="toolbar-right">
-          <span className="results-count">Hiển thị {paginatedProducts.length} / {filteredProducts.length} sản phẩm</span>
-          <div className="view-toggle" role="group" aria-label="Chế độ xem">
-            <button type="button" className={`view-btn ${viewMode === 'table' ? 'active' : ''}`} onClick={() => setViewMode('table')} aria-label="Xem dạng bảng">
-              <span className="material-symbols-outlined">table_rows</span>
-            </button>
-            <button type="button" className={`view-btn ${viewMode === 'grid' ? 'active' : ''}`} onClick={() => setViewMode('grid')} aria-label="Xem dạng lưới">
-              <span className="material-symbols-outlined">grid_view</span>
-            </button>
-          </div>
         </div>
       </div>
 
       <div className="table-card">
-        {viewMode === 'table' ? renderTableView() : renderGridView()}
+        <div role="tablist" aria-label="Trạng thái sản phẩm" className="tabs">
+          {[
+            { key: 'all', label: 'Tất cả', count: tabCounts.all },
+            { key: 'active', label: 'Đang hiển thị', count: tabCounts.active },
+            { key: 'reported', label: 'Bị báo cáo', count: tabCounts.reported },
+            { key: 'hidden', label: 'Đã ẩn', count: tabCounts.hidden },
+          ].map(({ key, label, count }) => (
+            <button
+              key={key}
+              role="tab"
+              aria-selected={activeTab === key}
+              type="button"
+              className={`tab-btn ${activeTab === key ? 'active' : ''}`}
+              onClick={() => { setActiveTab(key as ProductStatus); setCurrentPage(1); }}
+            >
+              <span>{label}</span>
+              <span className="tab-count">{count.toLocaleString('vi-VN')}</span>
+            </button>
+          ))}
+        </div>
 
-        {/* Pagination */}
-        {totalPages > 1 && (
-          <nav className="pagination" aria-label="Phân trang">
-            <button type="button" className="page-btn" disabled={currentPage === 1} onClick={() => setCurrentPage(p => p - 1)}>
-              <span className="material-symbols-outlined">chevron_left</span>
-            </button>
-            {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-              <button key={page} type="button" className={`page-btn page-number ${currentPage === page ? 'active' : ''}`} onClick={() => setCurrentPage(page)}>
-                {page}
-              </button>
-            ))}
-            <button type="button" className="page-btn" disabled={currentPage === totalPages} onClick={() => setCurrentPage(p => p + 1)}>
-              <span className="material-symbols-outlined">chevron_right</span>
-            </button>
-          </nav>
+        <div className="toolbar-inner">
+          <div className="relative flex-1 min-w-[200px] max-w-[320px]">
+            <svg className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="search"
+              placeholder="Tìm tên sản phẩm hoặc shop…"
+              value={search}
+              onChange={e => { setSearch(e.target.value); setCurrentPage(1); }}
+              className="search-input toolbar-search"
+              aria-label="Tìm tên sản phẩm hoặc shop"
+            />
+          </div>
+          <select
+            value={categoryFilter}
+            onChange={e => { setCategoryFilter(Number(e.target.value)); setCurrentPage(1); }}
+            className="filter-select"
+            aria-label="Lọc danh mục"
+          >
+            {CATEGORIES.map((cat, i) => <option key={cat} value={i}>{cat}</option>)}
+          </select>
+          <select
+            value={shopFilter}
+            onChange={e => { setShopFilter(Number(e.target.value)); setCurrentPage(1); }}
+            className="filter-select"
+            aria-label="Lọc shop"
+          >
+            {SHOPS.map((shop, i) => <option key={shop} value={i}>{shop}</option>)}
+          </select>
+        </div>
+
+        {viewMode === 'table' ? (
+          <>
+            {paginatedProducts.length > 0 ? (
+              <div className="table-wrapper">
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th style={{ width: '48px' }}>
+                        <input type="checkbox" checked={isAllSelected} onChange={toggleSelectAll} aria-label="Chọn tất cả" />
+                      </th>
+                      <th className="product-col">Sản phẩm</th>
+                      <th>Shop</th>
+                      <th>Danh mục</th>
+                      <th className="text-right">Giá</th>
+                      <th className="text-center">Lượt báo cáo</th>
+                      <th>Trạng thái</th>
+                      <th className="actions-col">Hành động</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {paginatedProducts.map((product) => (
+                      <tr key={product.id} className={selectedIds.has(product.id) ? 'selected' : ''}>
+                        <td className="checkbox-col">
+                          <input type="checkbox" checked={selectedIds.has(product.id)} onChange={() => toggleSelect(product.id)} />
+                        </td>
+                        <td className="product-col">
+                          <div className="product-cell">
+                            <span className="product-thumb" aria-hidden="true">{product.thumbnail}</span>
+                            <div className="product-info">
+                              <span className="product-name">{product.name}</span>
+                              <span className="product-meta">SKU: {product.skuCount} | Tồn: {product.totalStock} | Đã bán: {product.soldCount}</span>
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          <div className="shop-cell">
+                            <span className="shop-avatar" aria-hidden="true">{product.shopAvatar}</span>
+                            <span className="shop-name">{product.shopName}</span>
+                          </div>
+                        </td>
+                        <td><span className="category-tag">{product.category}</span></td>
+                        <td className="text-right price-col">
+                          <span className="current-price">{formatPrice(product.price)}</span>
+                          {product.originalPrice && product.originalPrice > product.price && (
+                            <span className="original-price">{formatPrice(product.originalPrice)}</span>
+                          )}
+                        </td>
+                        <td className="text-center">
+                          <span className="report-count">{product.reportCount}</span>
+                        </td>
+                        <td>
+                          <span className={`status-badge ${getStatusClass(product.status)}`}>
+                            {getStatusLabel(product.status)}
+                          </span>
+                        </td>
+                        <td className="actions-col">
+                          <div className="action-menu" ref={dropdownRef}>
+                            <button
+                              type="button"
+                              className="action-trigger"
+                              aria-label="Thao tác khác"
+                              aria-expanded={openDropdownId === product.id}
+                              aria-haspopup="true"
+                              onClick={() => setOpenDropdownId(openDropdownId === product.id ? null : product.id)}
+                            >
+                              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                                <circle cx="12" cy="12" r="1.5"></circle><circle cx="12" cy="5" r="1.5"></circle><circle cx="12" cy="19" r="1.5"></circle>
+                              </svg>
+                            </button>
+                            <div className={`action-dropdown ${openDropdownId === product.id ? 'open' : ''}`} role="menu">
+                              <button
+                                type="button"
+                                className="action-item"
+                                role="menuitem"
+                                onClick={() => openDrawer(product)}
+                              >
+                                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                                  <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                                Xem chi tiết
+                              </button>
+                              {product.status !== 'hidden' && (
+                                <button
+                                  type="button"
+                                  className="action-item action-hide"
+                                  role="menuitem"
+                                  onClick={() => openModal('hide', product)}
+                                >
+                                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                                  </svg>
+                                  Ẩn sản phẩm
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+
+                {totalPages > 1 && (
+                  <nav className="pagination" aria-label="Phân trang">
+                    <button type="button" className="page-btn" disabled={currentPage === 1} onClick={() => setCurrentPage(p => p - 1)} aria-label="Trang trước">
+                      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                    </button>
+                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                      <button key={page} type="button" className={`page-btn page-number ${currentPage === page ? 'active' : ''}`} onClick={() => setCurrentPage(page)} aria-label={`Trang ${page}`} aria-current={currentPage === page ? 'page' : undefined}>{page}</button>
+                    ))}
+                    <button type="button" className="page-btn" disabled={currentPage === totalPages} onClick={() => setCurrentPage(p => p + 1)} aria-label="Trang sau">
+                      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </button>
+                  </nav>
+                )}
+              </div>
+            ) : (
+              <div className="empty-state">
+                <svg className="w-12 h-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                <p>Không tìm thấy sản phẩm nào</p>
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="grid-wrapper">
+            {paginatedProducts.length > 0 ? (
+              <>
+                <div className="product-grid" role="list">
+                  {paginatedProducts.map((product) => (
+                    <article key={product.id} className="product-card" role="listitem">
+                      <div className="product-image" aria-hidden="true">
+                        <span className="product-thumb-large">{product.thumbnail}</span>
+                        <span className={`status-badge ${getStatusClass(product.status)} product-status`}>
+                          {getStatusLabel(product.status)}
+                        </span>
+                        {product.reportCount > 0 && (
+                          <span className="report-badge">{product.reportCount} báo cáo</span>
+                        )}
+                      </div>
+                      <div className="product-content">
+                        <div className="product-shop">
+                          <span className="shop-avatar" aria-hidden="true">{product.shopAvatar}</span>
+                          <span className="shop-name">{product.shopName}</span>
+                        </div>
+                        <h3 className="product-name">{product.name}</h3>
+                        <div className="product-meta">
+                          <span className="category-tag">{product.category}</span>
+                          <span className="product-stats">SKU: {product.skuCount} · Tồn: {product.totalStock} · Đã bán: {product.soldCount}</span>
+                        </div>
+                        <div className="product-footer">
+                          <div className="product-price">
+                            <span className="current-price">{formatPrice(product.price)}</span>
+                            {product.originalPrice && product.originalPrice > product.price && (
+                              <span className="original-price">{formatPrice(product.originalPrice)}</span>
+                            )}
+                          </div>
+                          <div className="product-actions">
+                            <button type="button" className="btn btn-sm btn-secondary" onClick={() => openDrawer(product)}>
+                              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            </button>
+                            {product.status !== 'hidden' && (
+                              <button type="button" className="btn btn-sm btn-danger" onClick={() => openModal('hide', product)}>
+                                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><line x1="1" y1="1" x2="23" y2="23"></line><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path></svg>
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+
+                {totalPages > 1 && (
+                  <nav className="pagination" aria-label="Phân trang">
+                    <button type="button" className="page-btn" disabled={currentPage === 1} onClick={() => setCurrentPage(p => p - 1)} aria-label="Trang trước">
+                      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                    </button>
+                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                      <button key={page} type="button" className={`page-btn page-number ${currentPage === page ? 'active' : ''}`} onClick={() => setCurrentPage(page)} aria-label={`Trang ${page}`} aria-current={currentPage === page ? 'page' : undefined}>{page}</button>
+                    ))}
+                    <button type="button" className="page-btn" disabled={currentPage === totalPages} onClick={() => setCurrentPage(p => p + 1)} aria-label="Trang sau">
+                      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </button>
+                  </nav>
+                )}
+              </>
+            ) : (
+              <div className="empty-state">
+                <svg className="w-12 h-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                <p>Không tìm thấy sản phẩm nào</p>
+              </div>
+            )}
+          </div>
         )}
+
+      {/* Bulk Action Bar */}
+      {viewMode === 'table' && selectedIds.size > 0 && (
+        <div className="bulk-action-bar">
+          <span className="bulk-count">Đã chọn <strong>{selectedIds.size}</strong> sản phẩm</span>
+          <div className="bulk-actions">
+            <button type="button" className="btn btn-danger" onClick={() => openModal('bulk-hide')}>
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><line x1="1" y1="1" x2="23" y2="23"></line><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path></svg>
+              Ẩn hàng loạt
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={() => setSelectedIds(new Set())}>Hủy chọn</button>
+          </div>
+        </div>
+      )}
+
       </div>
+
+      {/* Hide Product Modal */}
+      {modal && (
+        <div className="modal-overlay" onClick={closeModal} role="dialog" aria-modal="true" aria-labelledby="hide-modal-title">
+          <div className="modal" onClick={e => e.stopPropagation()}>
+            <header className="modal-header">
+              <h2 id="hide-modal-title" className="modal-title">Ẩn sản phẩm vi phạm</h2>
+              <button type="button" className="modal-close" onClick={closeModal} aria-label="Đóng">
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              </button>
+            </header>
+            <div className="modal-body">
+              {modal.product && (
+                <div className="product-mini-card">
+                  <span className="product-thumb" aria-hidden="true">{modal.product.thumbnail}</span>
+                  <div className="product-mini-info">
+                    <span className="product-mini-name">{modal.product.name}</span>
+                    <span className="product-mini-shop">{modal.product.shopName}</span>
+                  </div>
+                </div>
+              )}
+              <p className="modal-message">
+                {modal.type === 'hide' && modal.product
+                  ? `Bạn có chắc chắn muốn ẩn sản phẩm <strong>"${modal.product.name}"</strong>? Sản phẩm sẽ không còn hiển thị trên sàn.`
+                  : `Bạn có chắc chắn muốn ẩn <strong>${selectedIds.size}</strong> sản phẩm đã chọn? Các sản phẩm sẽ không còn hiển thị trên sàn.`}
+              </p>
+              <div className="form-group">
+                <label htmlFor="hide-reason" className="form-label">Lý do ẩn <span className="required">*</span></label>
+                <select id="hide-reason" value={hideReason} onChange={e => setHideReason(e.target.value)} className="form-select" required>
+                  <option value="">Chọn lý do ẩn</option>
+                  <option value="violation_policy">Vi phạm chính sách sàn</option>
+                  <option value="counterfeit">Hàng giả / Hàng nhái</option>
+                  <option value="misleading_info">Thông tin sai sự thật / Gây hiểu lầm</option>
+                  <option value="prohibited_item">Sản phẩm cấm bán</option>
+                  <option value="intellectual_property">Vi phạm quyền sở hữu trí tuệ</option>
+                  <option value="customer_complaints">Nhiều khiếu nại từ khách hàng</option>
+                  <option value="other">Lý do khác</option>
+                </select>
+                {!hideReason && <span className="form-error">Vui lòng chọn lý do ẩn</span>}
+              </div>
+              {hideReason === 'other' && (
+                <div className="form-group">
+                  <label htmlFor="hide-reason-other" className="form-label">Chi tiết lý do khác <span className="required">*</span></label>
+                  <textarea id="hide-reason-other" className="form-textarea" rows={3} placeholder="Nhập chi tiết lý do..." aria-required="true"></textarea>
+                </div>
+              )}
+            </div>
+            <footer className="modal-footer">
+              <button type="button" className="btn btn-secondary" onClick={closeModal}>Hủy</button>
+              <button type="button" className="btn btn-danger" onClick={confirmHide} disabled={!hideReason}>
+                {modal.type === 'hide' ? 'Ẩn sản phẩm' : 'Ẩn hàng loạt'}
+              </button>
+            </footer>
+          </div>
+        </div>
+      )}
+
+      {/* Product Detail Drawer */}
+      {drawerProduct && (
+        <div className="drawer-overlay" onClick={closeDrawer} role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+          <div className="drawer" onClick={e => e.stopPropagation()}>
+            <header className="drawer-header">
+              <h2 id="drawer-title" className="drawer-title">Chi tiết sản phẩm</h2>
+              <button type="button" className="drawer-close" onClick={closeDrawer} aria-label="Đóng">
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              </button>
+            </header>
+            <div className="drawer-body">
+              <div className="drawer-product-header">
+                <span className="product-thumb-large" aria-hidden="true">{drawerProduct.thumbnail}</span>
+                <div className="drawer-product-info">
+                  <h3 className="drawer-product-name">{drawerProduct.name}</h3>
+                  <div className="drawer-product-meta">
+                    <span className="category-tag">{drawerProduct.category}</span>
+                    <span>Shop: {drawerProduct.shopName}</span>
+                    <span>Tạo: {drawerProduct.createdAt}</span>
+                  </div>
+                </div>
+                <span className={`status-badge ${getStatusClass(drawerProduct.status)}`}>{getStatusLabel(drawerProduct.status)}</span>
+              </div>
+
+              <div className="drawer-section">
+                <h4 className="section-title">Giá & Kho</h4>
+                <div className="drawer-grid">
+                  <div className="drawer-field">
+                    <span className="field-label">Giá bán</span>
+                    <span className="field-value price">{formatPrice(drawerProduct.price)}</span>
+                  </div>
+                  {drawerProduct.originalPrice && drawerProduct.originalPrice > drawerProduct.price && (
+                    <div className="drawer-field">
+                      <span className="field-label">Giá gốc</span>
+                      <span className="field-value original">{formatPrice(drawerProduct.originalPrice)}</span>
+                    </div>
+                  )}
+                  <div className="drawer-field">
+                    <span className="field-label">Số SKU</span>
+                    <span className="field-value">{drawerProduct.skuCount}</span>
+                  </div>
+                  <div className="drawer-field">
+                    <span className="field-label">Tổng tồn kho</span>
+                    <span className="field-value">{drawerProduct.totalStock}</span>
+                  </div>
+                  <div className="drawer-field">
+                    <span className="field-label">Đã bán</span>
+                    <span className="field-value">{drawerProduct.soldCount}</span>
+                  </div>
+                  <div className="drawer-field">
+                    <span className="field-label">Lượt báo cáo</span>
+                    <span className="field-value text-danger">{drawerProduct.reportCount}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="drawer-section">
+                <h4 className="section-title">Đánh giá</h4>
+                <div className="drawer-grid">
+                  <div className="drawer-field">
+                    <span className="field-label">Điểm trung bình</span>
+                    <span className="field-value">{drawerProduct.rating}/5</span>
+                  </div>
+                  <div className="drawer-field">
+                    <span className="field-label">Số đánh giá</span>
+                    <span className="field-value">{drawerProduct.reviewCount}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="drawer-section">
+                <h4 className="section-title">Hành động</h4>
+                <div className="drawer-actions">
+                  <button type="button" className="btn btn-secondary" onClick={closeDrawer}>
+                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    Xem trên sàn
+                  </button>
+                  {drawerProduct.status !== 'hidden' && (
+                    <button type="button" className="btn btn-danger" onClick={() => { closeDrawer(); openModal('hide', drawerProduct); }}>
+                      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><line x1="1" y1="1" x2="23" y2="23"></line><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path></svg>
+                      Ẩn sản phẩm
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

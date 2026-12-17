@@ -15,17 +15,17 @@
   --sf-primary-3: #ec4899; /* pink */
   --sf-gradient-brand: linear-gradient(125.112deg, #4f46e5 0%, #7c3aed 50%, #ec4899 100%);
 
-  /* ---- Màu nền ---- */
+  /* ---- Màu nền (Light theme) ---- */
   --sf-bg-page: #fcf8ff;
   --sf-bg-card: #ffffff;
 
-  /* ---- Màu chữ ---- */
+  /* ---- Màu chữ (Light theme) ---- */
   --sf-text-dark: #1b1b24;   /* heading, label */
   --sf-text-body: #464555;   /* body, input text */
   --sf-text-placeholder: rgba(70, 69, 85, 0.6); /* #46455599 */
   --sf-text-on-brand: #ffffff;
 
-  /* ---- Màu viền / accent ---- */
+  /* ---- Màu viền / accent (Light theme) ---- */
   --sf-border: #c7c4d8;
   --sf-border-card: rgba(199, 196, 216, 0.5); /* #c7c4d880 */
   --sf-accent: #4f46e5;      /* link, focus */
@@ -42,9 +42,47 @@
   --sf-overlay-orange: rgba(249, 115, 22, 0.4); /* #f9731666 */
   --sf-scrim: rgba(27, 27, 36, 0.25);          /* #1b1b2440 */
 
+  /* ---- Admin Sidebar / Topbar (from Stitch MarketPlace Admin) ---- */
+  --sf-sidebar-bg: #1e1b4b;        /* Dark Indigo */
+  --sf-sidebar-hover: #2e2a68;     /* Sidebar item hover */
+  --sf-on-sidebar: #ffffff;        /* Text on sidebar */
+  --sf-on-sidebar-muted: #c7d2fe;  /* Muted text on sidebar */
+
+  --sf-surface: #ffffff;           /* White surface */
+  --sf-surface-app: #f5f6fa;       /* App background */
+  --sf-surface-container-low: #f5f2ff; /* Subtle container */
+  --sf-surface-container: #f0ecf9; /* Container */
+
+  --sf-on-surface: #1b1b24;        /* Text on surface */
+  --sf-on-surface-variant: #464555; /* Muted text on surface */
+
+  --sf-outline: #777587;           /* Border outline */
+  --sf-outline-variant: #c7c4d8;   /* Subtle border */
+
+  --sf-primary: #4f46e5;           /* Primary indigo */
+  --sf-on-primary: #ffffff;        /* Text on primary */
+
+  --sf-brand-indigo: #4f46e5;      /* Brand indigo */
+  --sf-brand-violet: #7c3aed;      /* Brand violet */
+
+  /* ---- Status colors ---- */
+  --sf-status-success-bg: #dcfce7;
+  --sf-status-success-text: #15803d;
+  --sf-status-warning-bg: #fef3c7;
+  --sf-status-warning-text: #b45309;
+  --sf-status-error-bg: #fee2e2;
+  --sf-status-error-text: #b91c1c;
+  --sf-status-info-bg: #dbeafe;
+  --sf-status-info-text: #1d4ed8;
+  --sf-status-neutral-bg: #f1f5f9;
+  --sf-status-neutral-text: #475569;
+
+  --sf-error: #ba1a1a;
+  --sf-on-error: #ffffff;
+
   /* ---- Bo góc ---- */
   --sf-radius-xs: 6px;    /* checkbox, nút icon */
-  --sf-radius-md: 12px;   /* input, nút, logo */
+  --sf-radius-md: 10px;   /* input, nút, logo, sidebar items */
   --sf-radius-lg: 16px;   /* card, overlay vuông */
   --sf-radius-full: 9999px;
 

@@ -1,644 +1,422 @@
-import { useState, useMemo, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, useEffect } from 'react';
 import './AdminReviewsPage.css';
 
+type ReviewTab = 'all' | 'visible' | 'reported' | 'hidden';
+
 interface Review {
-  id: string;
-  productId: string;
-  productName: string;
-  productImage: string;
-  shopId: string;
-  shopName: string;
-  userId: string;
-  userName: string;
-  userAvatar: string;
+  id: number;
+  author: { name: string; avatar: string; avatarBg: string };
+  date: string;
   rating: number;
-  title: string;
   content: string;
-  images: string[];
-  status: 'pending' | 'approved' | 'rejected' | 'hidden';
-  violationType?: 'spam' | 'inappropriate' | 'fake' | 'irrelevant' | 'other';
-  violationNote?: string;
-  helpfulCount: number;
-  reportedCount: number;
-  createdAt: string;
-  updatedAt: string;
+  product: { name: string; shop: string };
+  status: 'visible' | 'reported' | 'hidden';
+  reportedReason?: string;
+  reportedCount?: number;
+  images?: string[];
 }
 
-const mockReviews: Review[] = [
+const REVIEWS: Review[] = [
   {
-    id: '1',
-    productId: 'prod-1',
-    productName: 'Áo thun nam Basic Premium',
-    productImage: 'https://picsum.photos/seed/review1/100/100',
-    shopId: 'shop-1',
-    shopName: 'Shop Thời Trang Nam',
-    userId: 'user-1',
-    userName: 'Nguyễn Minh Anh',
-    userAvatar: 'MA',
-    rating: 5,
-    title: 'Chất lượng tuyệt vời',
-    content: 'Áo thun mặc rất mát, vải cotton 100% thoáng khí, size chuẩn. Giao hàng nhanh, đóng gói đẹp. Sẽ mua lại lần sau!',
-    images: ['https://picsum.photos/seed/review1-1/300/300'],
-    status: 'approved',
-    helpfulCount: 12,
-    reportedCount: 0,
-    createdAt: '2024-01-20 14:30',
-    updatedAt: '2024-01-20 15:00',
-  },
-  {
-    id: '2',
-    productId: 'prod-2',
-    productName: 'Váy hoa cổ điển',
-    productImage: 'https://picsum.photos/seed/review2/100/100',
-    shopId: 'shop-2',
-    shopName: 'Boutique Nữ',
-    userId: 'user-2',
-    userName: 'Trần Văn Bình',
-    userAvatar: 'TB',
+    id: 1,
+    author: { name: 'Đặng Hữu Phước', avatar: 'ĐP', avatarBg: 'status-error-bg' },
+    date: '10/12/2026',
     rating: 1,
-    title: 'Sản phẩm kém chất lượng',
-    content: 'Váy nhận được khác hẳn ảnh, vải mỏng manh, đường may xấu xí. Không khuyến khích mua.',
-    images: [],
-    status: 'pending',
-    helpfulCount: 2,
+    content: 'Shop làm ăn vô trách nhiệm, giao hàng chậm còn nói chuyện thô lỗ với khách. Đồ như rác, đừng ai dại mà mua ở đây nữa!',
+    product: { name: 'Serum Vitamin C 30ml', shop: 'Lumina Beauty' },
+    status: 'reported',
+    reportedReason: 'Nội dung xúc phạm, thô tục',
     reportedCount: 3,
-    createdAt: '2024-01-19 10:15',
-    updatedAt: '2024-01-19 10:15',
+    images: ['img1.jpg', 'img2.jpg'],
   },
   {
-    id: '3',
-    productId: 'prod-3',
-    productName: 'Sneaker chạy bộ Pro',
-    productImage: 'https://picsum.photos/seed/review3/100/100',
-    shopId: 'shop-3',
-    shopName: 'Giày Thể Thao',
-    userId: 'user-3',
-    userName: 'Lê Thị Cúc',
-    userAvatar: 'LC',
-    rating: 4,
-    title: 'Đi rất êm ái',
-    content: 'Đệm.react rất tốt, chạy bộ 10km không mỏi chân. Size hơi lớn một chút nên các bạn nên size down.',
-    images: ['https://picsum.photos/seed/review3-1/300/300', 'https://picsum.photos/seed/review3-2/300/300'],
-    status: 'approved',
-    helpfulCount: 28,
-    reportedCount: 0,
-    createdAt: '2024-01-18 09:45',
-    updatedAt: '2024-01-18 10:00',
-  },
-  {
-    id: '4',
-    productId: 'prod-4',
-    productName: 'Túi xách da thật',
-    productImage: 'https://picsum.photos/seed/review4/100/100',
-    shopId: 'shop-4',
-    shopName: 'Phụ Kiện Cao Cấp',
-    userId: 'user-4',
-    userName: 'Phạm Quốc Dũng',
-    userAvatar: 'PD',
+    id: 2,
+    author: { name: 'Nguyễn Văn An', avatar: 'NA', avatarBg: 'primary' },
+    date: '09/12/2026',
     rating: 5,
-    title: 'Đẹp như hình, da thật',
-    content: 'Túi xách da thật rất đẹp, mùi da thơm nồng nàn, khóa kéo trơn tru. Đóng hộp quà tặng rất sang trọng.',
-    images: ['https://picsum.photos/seed/review4-1/300/300'],
-    status: 'hidden',
-    violationType: 'fake',
-    violationNote: 'Người mua không thực sự mua sản phẩm',
-    helpfulCount: 5,
-    reportedCount: 2,
-    createdAt: '2024-01-17 16:00',
-    updatedAt: '2024-01-18 11:00',
+    content: 'Sản phẩm rất tốt, đúng như mô tả. Ship nhanh, đóng gói kỹ. Sẽ mua lại lần sau!',
+    product: { name: 'iPhone 15 Pro Max 256GB', shop: 'TechZone VN' },
+    status: 'visible',
   },
   {
-    id: '5',
-    productId: 'prod-5',
-    productName: 'Đồng hồ thông minh X5',
-    productImage: 'https://picsum.photos/seed/review5/100/100',
-    shopId: 'shop-5',
-    shopName: 'Tech Gear',
-    userId: 'user-5',
-    userName: 'Hoàng Mai',
-    userAvatar: 'HM',
+    id: 3,
+    author: { name: 'Trần Thị Bình', avatar: 'TB', avatarBg: 'status-success-text' },
+    date: '08/12/2026',
+    rating: 4,
+    content: 'Kem dưỡng ẩm mượt, không bết dính. Mùi hương nhẹ nhàng. Giá hơi cao nhưng chất lượng xứng đáng.',
+    product: { name: 'Kem dưỡng ẩm Ceramide', shop: 'Lumina Beauty' },
+    status: 'visible',
+  },
+  {
+    id: 4,
+    author: { name: 'Lê Minh Cường', avatar: 'LC', avatarBg: 'brand-violet' },
+    date: '07/12/2026',
     rating: 2,
-    title: 'Pin yếu, app hay giật',
-    content: 'Đồng hồ đẹp nhưng pin chỉ dùng được 1 ngày, app đồng bộ hay bị lỗi. Không đáng đồng tiền bát gạo.',
-    images: [],
-    status: 'rejected',
-    violationType: 'inappropriate',
-    violationNote: 'Nội dung vi phạm quy định cộng đồng',
-    helpfulCount: 8,
+    content: 'Sản phẩm bị lỗi, màn hình nhấp nháy. Đã yêu cầu đổi trả nhưng shop chậm phản hồi.',
+    product: { name: 'Laptop Gaming ASUS ROG', shop: 'TechZone VN' },
+    status: 'reported',
+    reportedReason: 'Spam, không liên quan đến sản phẩm',
     reportedCount: 1,
-    createdAt: '2024-01-16 11:20',
-    updatedAt: '2024-01-17 14:00',
   },
   {
-    id: '6',
-    productId: 'prod-1',
-    productName: 'Áo thun nam Basic Premium',
-    productImage: 'https://picsum.photos/seed/review6/100/100',
-    shopId: 'shop-1',
-    shopName: 'Shop Thời Trang Nam',
-    userId: 'user-6',
-    userName: 'Vũ Thị Lan',
-    userAvatar: 'VL',
-    rating: 4,
-    title: 'Đẹp, size chuẩn',
-    content: 'Mua cho chồng, mặc vừa vặn, màu sắc đẹp như ảnh. Chỉ tiếc là giao hơi chậm 1 ngày.',
-    images: [],
-    status: 'approved',
-    helpfulCount: 3,
-    reportedCount: 0,
-    createdAt: '2024-01-15 13:10',
-    updatedAt: '2024-01-15 13:10',
-  },
-  {
-    id: '7',
-    productId: 'prod-6',
-    productName: 'Quần jean nam slimfit',
-    productImage: 'https://picsum.photos/seed/review7/100/100',
-    shopId: 'shop-1',
-    shopName: 'Shop Thời Trang Nam',
-    userId: 'user-7',
-    userName: 'Đặng Văn Nam',
-    userAvatar: 'DN',
+    id: 5,
+    author: { name: 'Phạm Thị Dung', avatar: 'PD', avatarBg: 'status-warning-bg' },
+    date: '06/12/2026',
     rating: 3,
-    title: 'Bình thường',
-    content: 'Quần jean okay, form dáng đẹp nhưng vải hơi cứng, cần mặc vài lần thì mềm. Giá hơi cao so với chất lượng.',
-    images: ['https://picsum.photos/seed/review7-1/300/300'],
-    status: 'pending',
-    helpfulCount: 1,
-    reportedCount: 0,
-    createdAt: '2024-01-14 15:30',
-    updatedAt: '2024-01-14 15:30',
+    content: 'Bình thường, không có gì đặc biệt. Chất lượng tương đương giá tiền.',
+    product: { name: 'Áo thun nam Basic', shop: 'UrbanWear Studio' },
+    status: 'visible',
   },
   {
-    id: '8',
-    productId: 'prod-7',
-    productName: 'Áo khoác gió nữ',
-    productImage: 'https://picsum.photos/seed/review8/100/100',
-    shopId: 'shop-2',
-    shopName: 'Boutique Nữ',
-    userId: 'user-8',
-    userName: 'Bùi Thị Hương',
-    userAvatar: 'BH',
-    rating: 5,
-    title: 'Rất thích kiểu dáng',
-    content: 'Áo khoác gió thiết kế thời trang, mặc vừa vặn, che nắng tốt. Mua màu be rất dễ phối đồ.',
-    images: ['https://picsum.photos/seed/review8-1/300/300', 'https://picsum.photos/seed/review8-2/300/300'],
-    status: 'approved',
-    helpfulCount: 15,
-    reportedCount: 0,
-    createdAt: '2024-01-13 12:00',
-    updatedAt: '2024-01-13 12:00',
+    id: 6,
+    author: { name: 'Hoàng Văn Em', avatar: 'HE', avatarBg: 'status-info-text' },
+    date: '05/12/2026',
+    rating: 1,
+    content: 'Hàng giả, mua tiền triệu mà như hàng rác. Shop bắt khách chốt đơn mới ship. Tránh xa!',
+    product: { name: 'Giày Nike Air Force 1', shop: 'Kicks Hub VN' },
+    status: 'hidden',
   },
 ];
 
-const statusLabels: Record<Review['status'], string> = {
-  pending: 'Chờ duyệt',
-  approved: 'Đã duyệt',
-  rejected: 'Đã từ chối',
-  hidden: 'Đã ẩn',
-};
-
-const statusClasses: Record<Review['status'], string> = {
-  pending: 'status-pending',
-  approved: 'status-approved',
-  rejected: 'status-rejected',
-  hidden: 'status-hidden',
-};
-
-const violationLabels: Record<NonNullable<Review['violationType']>, string> = {
-  spam: 'Spam',
-  inappropriate: 'Nội dung không phù hợp',
-  fake: 'Đánh giá giả',
-  irrelevant: 'Không liên quan',
-  other: 'Khác',
-};
+const TAB_CONFIG = {
+  all: { label: 'Tất cả', count: REVIEWS.length },
+  visible: { label: 'Hiển thị', count: REVIEWS.filter(r => r.status === 'visible').length },
+  reported: { label: 'Bị báo cáo', count: REVIEWS.filter(r => r.status === 'reported').length },
+  hidden: { label: 'Đã ẩn', count: REVIEWS.filter(r => r.status === 'hidden').length },
+} as const;
 
 export default function AdminReviewsPage() {
-  const [reviews, setReviews] = useState<Review[]>(mockReviews);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | Review['status']>('all');
-  const [ratingFilter, setRatingFilter] = useState<'all' | number>('all');
-  const [currentPage, setCurrentPage] = useState(1);
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-  const [viewMode, setViewMode] = useState<'table' | 'card'>('table');
+  const [activeTab, setActiveTab] = useState<ReviewTab>('all');
+  const [search, setSearch] = useState('');
+  const [ratingFilter, setRatingFilter] = useState(0);
+  const [shopFilter, setShopFilter] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [modal, setModal] = useState<{ type: 'hide'; review?: Review } | null>(null);
 
-  const filteredReviews = useMemo(() => {
-    return reviews.filter(r => {
-      const matchSearch = r.productName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        r.userName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        r.content.toLowerCase().includes(searchQuery.toLowerCase());
-      const matchStatus = statusFilter === 'all' || r.status === statusFilter;
-      const matchRating = ratingFilter === 'all' || r.rating === ratingFilter;
-      return matchSearch && matchStatus && matchRating;
-    });
-  }, [reviews, searchQuery, statusFilter, ratingFilter]);
+  useEffect(() => {
+    const timer = setTimeout(() => setLoading(false), 400);
+    return () => clearTimeout(timer);
+  }, []);
 
-  const totalPages = Math.ceil(filteredReviews.length / 10);
-  const paginatedReviews = useMemo(() => {
-    const start = (currentPage - 1) * 10;
-    return filteredReviews.slice(start, start + 10);
-  }, [filteredReviews, currentPage]);
+  const filteredReviews = REVIEWS.filter(r => {
+    if (activeTab !== 'all' && r.status !== activeTab) return false;
+    if (search && !r.content.toLowerCase().includes(search.toLowerCase()) &&
+        !r.author.name.toLowerCase().includes(search.toLowerCase()) &&
+        !r.product.name.toLowerCase().includes(search.toLowerCase())) return false;
+    if (ratingFilter > 0 && r.rating !== ratingFilter) return false;
+    if (shopFilter && r.product.shop !== shopFilter) return false;
+    return true;
+  });
 
-  const isAllSelected = paginatedReviews.length > 0 && paginatedReviews.every(r => selectedIds.has(r.id));
+  const getStatusLabel = (status: string) => {
+    const labels: Record<string, string> = {
+      visible: 'Hiển thị',
+      reported: 'Bị báo cáo',
+      hidden: 'Đã ẩn',
+    };
+    return labels[status] || status;
+  };
 
-  const toggleSelectAll = useCallback(() => {
-    if (isAllSelected) {
-      setSelectedIds(new Set());
-    } else {
-      setSelectedIds(new Set(paginatedReviews.map(r => r.id)));
+  const getStatusClass = (status: string) => {
+    const classes: Record<string, string> = {
+      visible: 'status-success',
+      reported: 'status-error',
+      hidden: 'status-neutral',
+    };
+    return classes[status] || 'status-neutral';
+  };
+
+  const getAvatarBgClass = (bg: string) => {
+    const classes: Record<string, string> = {
+      primary: 'bg-primary text-on-primary',
+      'status-error-bg': 'bg-status-error-bg text-status-error-text',
+      'status-success-text': 'bg-status-success-text text-white',
+      'brand-violet': 'bg-brand-violet text-on-primary',
+      'status-warning-bg': 'bg-status-warning-bg text-status-warning-text',
+      'status-info-text': 'bg-status-info-text text-white',
+    };
+    return classes[bg] || 'bg-primary text-on-primary';
+  };
+
+  const openHideModal = (review: Review) => {
+    setModal({ type: 'hide', review });
+  };
+
+  const closeModal = () => setModal(null);
+
+  const handleHide = () => {
+    if (modal?.review) {
+      // TODO: Call API to hide review
+      closeModal();
     }
-  }, [isAllSelected, paginatedReviews]);
+  };
 
-  const toggleSelect = useCallback((id: string) => {
-    setSelectedIds(prev => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }, []);
-
-  const handleApprove = useCallback((id: string) => {
-    setReviews(prev => prev.map(r => r.id === id ? { ...r, status: 'approved' } : r));
-  }, []);
-
-  const handleReject = useCallback((id: string) => {
-    setReviews(prev => prev.map(r => r.id === id ? { ...r, status: 'rejected' } : r));
-  }, []);
-
-  const handleHide = useCallback((id: string, violationType: Review['violationType'], note: string) => {
-    setReviews(prev => prev.map(r => r.id === id ? { ...r, status: 'hidden', violationType, violationNote: note } : r));
-  }, []);
-
-  const handleBulkApprove = useCallback(() => {
-    setReviews(prev => prev.map(r => selectedIds.has(r.id) ? { ...r, status: 'approved' } : r));
-    setSelectedIds(new Set());
-  }, [selectedIds]);
-
-  const handleBulkHide = useCallback(() => {
-    const violationType = prompt('Loại vi phạm (spam/inappropriate/fake/irrelevant/other):') as Review['violationType'];
-    const note = prompt('Ghi chú vi phạm:') || '';
-    if (violationType) {
-      setReviews(prev => prev.map(r => selectedIds.has(r.id) ? { ...r, status: 'hidden', violationType, violationNote: note } : r));
-      setSelectedIds(new Set());
+  const renderStars = (rating: number, size: 'sm' | 'md' = 'sm') => {
+    const stars = [];
+    for (let i = 1; i <= 5; i++) {
+      stars.push(
+        <svg key={i} className={`star ${size}`} viewBox="0 0 24 24" aria-hidden="true">
+          {i <= rating ? (
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor" />
+          ) : (
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+          )}
+        </svg>
+      );
     }
-  }, [selectedIds]);
+    return stars;
+  };
+
+  const renderSkeleton = () => (
+    <div className="admin-reviews-page" aria-busy="true">
+      <header className="page-header">
+        <div className="skeleton page-title"></div>
+        <div className="skeleton page-subtitle"></div>
+      </header>
+      <div className="skeleton tabs"></div>
+      <div className="skeleton toolbar"></div>
+      <div className="skeleton card-table"></div>
+    </div>
+  );
+
+  if (loading) return renderSkeleton();
 
   return (
-    <section className="admin-reviews-page">
+    <div className="admin-reviews-page">
       <header className="page-header">
         <div className="header-left">
-          <h1>Kiểm duyệt đánh giá</h1>
-          <p className="page-desc">Quản lý, duyệt và ẩn các đánh giá vi phạm quy định cộng đồng</p>
-        </div>
-        <div className="header-right">
-          <button type="button" className="btn btn-primary">
-            <span className="material-symbols-outlined">download</span>
-            Xuất báo cáo
-          </button>
+          <h1 className="page-title">Kiểm duyệt đánh giá</h1>
+          <p className="page-subtitle">Ẩn các đánh giá vi phạm quy định cộng đồng.</p>
         </div>
       </header>
 
-      {selectedIds.size > 0 && (
-        <div className="bulk-actions-bar">
-          <span className="selected-count">Đã chọn {selectedIds.size} đánh giá</span>
-          <div className="bulk-buttons">
-            <button type="button" className="btn btn-success" onClick={handleBulkApprove}>
-              <span className="material-symbols-outlined">check_circle</span>
-              Duyệt
-            </button>
-            <button type="button" className="btn btn-warning" onClick={handleBulkHide}>
-              <span className="material-symbols-outlined">visibility_off</span>
-              Ẩn (vi phạm)
-            </button>
-            <button type="button" className="btn btn-ghost" onClick={() => setSelectedIds(new Set())}>
-              Hủy chọn
-            </button>
-          </div>
-        </div>
-      )}
+      <div role="tablist" aria-label="Trạng thái đánh giá" className="tabs">
+        {Object.entries(TAB_CONFIG).map(([key, config]) => (
+          <button
+            key={key}
+            role="tab"
+            aria-selected={activeTab === key}
+            type="button"
+            className={`tab-btn ${activeTab === key ? 'active' : ''}`}
+            onClick={() => setActiveTab(key as ReviewTab)}
+          >
+            <span>{config.label}</span>
+            <span className="tab-count">{config.count.toLocaleString('vi-VN')}</span>
+          </button>
+        ))}
+      </div>
 
-      <div className="toolbar">
-        <div className="toolbar-left">
+      <section className="card card-table" aria-label={`Danh sách đánh giá ${TAB_CONFIG[activeTab].label.toLowerCase()}`}>
+        <div className="toolbar">
           <div className="search-box">
-            <span className="material-symbols-outlined">search</span>
+            <svg className="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
             <input
-              type="text"
-              placeholder="Tìm kiếm sản phẩm, người dùng, nội dung..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              type="search"
+              aria-label="Tìm theo nội dung, người đánh giá"
+              placeholder="Tìm theo nội dung, người đánh giá…"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
               className="search-input"
             />
           </div>
-          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as 'all' | Review['status'])} className="filter-select">
-            <option value="all">Tất cả trạng thái</option>
-            <option value="pending">Chờ duyệt</option>
-            <option value="approved">Đã duyệt</option>
-            <option value="rejected">Đã từ chối</option>
-            <option value="hidden">Đã ẩn</option>
+          <select
+            aria-label="Lọc theo số sao"
+            value={ratingFilter}
+            onChange={e => setRatingFilter(Number(e.target.value))}
+            className="filter-select"
+          >
+            <option value={0}>Số sao: Tất cả</option>
+            <option value={5}>5 sao</option>
+            <option value={4}>4 sao</option>
+            <option value={3}>3 sao</option>
+            <option value={2}>2 sao</option>
+            <option value={1}>1 sao</option>
           </select>
-          <select value={ratingFilter} onChange={(e) => setRatingFilter(e.target.value === 'all' ? 'all' : parseInt(e.target.value))} className="filter-select">
-            <option value="all">Tất cả sao</option>
-            <option value="5">5 sao</option>
-            <option value="4">4 sao</option>
-            <option value="3">3 sao</option>
-            <option value="2">2 sao</option>
-            <option value="1">1 sao</option>
+          <select
+            aria-label="Lọc theo shop"
+            value={shopFilter}
+            onChange={e => setShopFilter(e.target.value)}
+            className="filter-select"
+          >
+            <option value="">Shop: Tất cả</option>
+            <option value="TechZone VN">TechZone VN</option>
+            <option value="Lumina Beauty">Lumina Beauty</option>
+            <option value="Gia Dụng Xanh Official">Gia Dụng Xanh Official</option>
+            <option value="Kicks Hub VN">Kicks Hub VN</option>
+            <option value="UrbanWear Studio">UrbanWear Studio</option>
           </select>
         </div>
-        <div className="toolbar-right">
-          <span className="results-count">Hiển thị {paginatedReviews.length} / {filteredReviews.length} đánh giá</span>
-          <div className="view-toggle" role="group" aria-label="Chế độ xem">
-            <button type="button" className={`view-btn ${viewMode === 'table' ? 'active' : ''}`} onClick={() => setViewMode('table')} aria-label="Xem dạng bảng">
-              <span className="material-symbols-outlined">table_rows</span>
-            </button>
-            <button type="button" className={`view-btn ${viewMode === 'card' ? 'active' : ''}`} onClick={() => setViewMode('card')} aria-label="Xem dạng thẻ">
-              <span className="material-symbols-outlined">view_module</span>
-            </button>
-          </div>
-        </div>
-      </div>
 
-      <div className="summary-cards">
-        <div className="summary-card">
-          <div className="summary-icon summary-total"><span className="material-symbols-outlined">rate_review</span></div>
-          <div className="summary-info">
-            <div className="summary-value">{reviews.length}</div>
-            <div className="summary-label">Tổng đánh giá</div>
-          </div>
-        </div>
-        <div className="summary-card">
-          <div className="summary-icon summary-pending"><span className="material-symbols-outlined">pending</span></div>
-          <div className="summary-info">
-            <div className="summary-value">{reviews.filter(r => r.status === 'pending').length}</div>
-            <div className="summary-label">Chờ duyệt</div>
-          </div>
-        </div>
-        <div className="summary-card">
-          <div className="summary-icon summary-reported"><span className="material-symbols-outlined">report</span></div>
-          <div className="summary-info">
-            <div className="summary-value">{reviews.filter(r => r.reportedCount > 0).length}</div>
-            <div className="summary-label">Đã bị báo cáo</div>
-          </div>
-        </div>
-        <div className="summary-card">
-          <div className="summary-icon summary-hidden"><span className="material-symbols-outlined">visibility_off</span></div>
-          <div className="summary-info">
-            <div className="summary-value">{reviews.filter(r => r.status === 'hidden').length}</div>
-            <div className="summary-label">Đã ẩn vi phạm</div>
-          </div>
-        </div>
-      </div>
-
-      <div className="table-card">
-        {viewMode === 'table' ? (
-          <>
-            {paginatedReviews.length > 0 ? (
-              <div className="table-wrapper">
-                <table className="data-table">
-                  <thead>
-                    <tr>
-                      <th style={{ width: '48px' }}>
-                        <input type="checkbox" checked={isAllSelected} onChange={toggleSelectAll} aria-label="Chọn tất cả" />
-                      </th>
-                      <th className="product-col">Sản phẩm</th>
-                      <th className="shop-col">Shop</th>
-                      <th className="user-col">Người dùng</th>
-                      <th className="rating-col">Đánh giá</th>
-                      <th className="content-col">Nội dung</th>
-                      <th className="media-col">Hình ảnh</th>
-                      <th className="status-col">Trạng thái</th>
-                      <th className="interaction-col">Tương tác</th>
-                      <th className="date-col">Ngày tạo</th>
-                      <th className="actions-col">Thao tác</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {paginatedReviews.map((review) => (
-                      <tr key={review.id} className={selectedIds.has(review.id) ? 'selected' : ''}>
-                        <td className="checkbox-col">
-                          <input type="checkbox" checked={selectedIds.has(review.id)} onChange={() => toggleSelect(review.id)} />
-                        </td>
-                        <td className="product-col">
-                          <div className="product-cell">
-                            <img src={review.productImage} alt={review.productName} className="product-thumb" />
-                            <div className="product-info">
-                              <Link to={`/admin/products/${review.productId}`} className="product-name">{review.productName}</Link>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="shop-col">
-                          <Link to={`/admin/shops/${review.shopId}`} className="shop-link">{review.shopName}</Link>
-                        </td>
-                        <td className="user-col">
-                          <div className="user-cell">
-                            <div className="user-avatar">{review.userAvatar}</div>
-                            <div className="user-info">
-                              <Link to={`/admin/users/${review.userId}`} className="user-name">{review.userName}</Link>
-                              <span className="user-id">ID: {review.userId}</span>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="rating-col">
-                          <div className="rating-display">
-                            <span className="rating-stars">{'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}</span>
-                            <span className="rating-value">{review.rating}.0</span>
-                          </div>
-                        </td>
-                        <td className="content-col">
-                          <div className="review-content">
-                            <div className="review-title">{review.title}</div>
-                            <div className="review-text">{review.content}</div>
-                          </div>
-                        </td>
-                        <td className="media-col">
-                          {review.images.length > 0 ? (
-                            <div className="review-images">
-                              {review.images.slice(0, 3).map((img, idx) => (
-                                <img key={idx} src={img} alt={`Review image ${idx + 1}`} className="review-image" />
-                              ))}
-                              {review.images.length > 3 && (
-                                <span className="more-images">+{review.images.length - 3}</span>
-                              )}
-                            </div>
-                          ) : (
-                            <span className="no-images">—</span>
-                          )}
-                        </td>
-                        <td className="status-col">
-                          <span className={`status-badge ${statusClasses[review.status]}`}>
-                            {statusLabels[review.status]}
-                          </span>
-                          {review.status === 'hidden' && review.violationType && (
-                            <span className="violation-badge" title={review.violationNote}>
-                              {violationLabels[review.violationType]}
-                            </span>
-                          )}
-                        </td>
-                        <td className="interaction-col">
-                          <div className="interaction-stats">
-                            <span className="interaction-item">
-                              <span className="material-symbols-outlined">thumb_up</span>
-                              {review.helpfulCount}
-                            </span>
-                            <span className="interaction-item">
-                              <span className="material-symbols-outlined">flag</span>
-                              {review.reportedCount}
-                            </span>
-                          </div>
-                        </td>
-                        <td className="date-col">{review.createdAt}</td>
-                        <td className="actions-col">
-                          <div className="action-menu">
-                            <button type="button" className="action-trigger" aria-label="More actions">
-                              <span className="material-symbols-outlined">more_vert</span>
-                            </button>
-                            <div className="action-dropdown">
-                              <button type="button" className="action-item" onClick={() => alert(`Xem chi tiết đánh giá ${review.id}`)}>
-                                <span className="material-symbols-outlined">visibility</span>
-                                Xem chi tiết
-                              </button>
-                              <hr className="action-divider" />
-                              {review.status === 'pending' && (
-                                <>
-                                  <button type="button" className="action-item action-approve" onClick={() => handleApprove(review.id)}>
-                                    <span className="material-symbols-outlined">check_circle</span>
-                                    Duyệt
-                                  </button>
-                                  <button type="button" className="action-item action-reject" onClick={() => handleReject(review.id)}>
-                                    <span className="material-symbols-outlined">cancel</span>
-                                    Từ chối
-                                  </button>
-                                </>
-                              )}
-                              {(review.status === 'approved' || review.status === 'rejected') && (
-                                <button type="button" className="action-item action-hide" onClick={() => {
-                                  const violationType = prompt('Loại vi phạm (spam/inappropriate/fake/irrelevant/other):') as Review['violationType'];
-                                  const note = prompt('Ghi chú vi phạm:') || '';
-                                  if (violationType) handleHide(review.id, violationType, note);
-                                }}>
-                                  <span className="material-symbols-outlined">visibility_off</span>
-                                  Ẩn (vi phạm)
-                                </button>
-                              )}
-                              {review.status === 'hidden' && (
-                                <button type="button" className="action-item action-restore" onClick={() => handleApprove(review.id)}>
-                                  <span className="material-symbols-outlined">restore</span>
-                                  Khôi phục
-                                </button>
-                              )}
-                              <hr className="action-divider" />
-                              <button type="button" className="action-item action-audit" onClick={() => alert(`Ghi audit log cho đánh giá ${review.id} (F46)`)}>
-                                <span className="material-symbols-outlined">history</span>
-                                Xem audit log
-                              </button>
-                            </div>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <div className="empty-state">
-                <span className="material-symbols-outlined">rate_review</span>
-                <p>Không tìm thấy đánh giá nào</p>
-              </div>
-            )}
-          </>
-        ) : (
-          <div className="grid-wrapper">
-            {paginatedReviews.length > 0 ? (
-              <div className="review-grid">
-                {paginatedReviews.map((review) => (
-                  <article key={review.id} className={`review-card ${selectedIds.has(review.id) ? 'selected' : ''}`}>
-                    <div className="review-card-header">
-                      <div className="product-info-row">
-                        <img src={review.productImage} alt={review.productName} className="product-thumb" />
-                        <div className="product-links">
-                          <Link to={`/admin/products/${review.productId}`} className="product-name">{review.productName}</Link>
-                          <Link to={`/admin/shops/${review.shopId}`} className="shop-link">{review.shopName}</Link>
-                        </div>
+        <div className="table-wrapper">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Người đánh giá</th>
+                <th scope="col">Số sao</th>
+                <th scope="col">Nội dung</th>
+                <th scope="col">Sản phẩm / Shop</th>
+                <th scope="col">Ngày</th>
+                <th scope="col">Trạng thái</th>
+                <th scope="col" className="actions-col">Hành động</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredReviews.map((review) => (
+                <tr
+                  key={review.id}
+                  className={review.status === 'reported' ? 'reported-row' : review.status === 'hidden' ? 'hidden-row' : ''}
+                >
+                  <td>
+                    <div className="author-cell">
+                      <div className={`author-avatar ${getAvatarBgClass(review.author.avatarBg)}`}>
+                        {review.author.avatar}
                       </div>
-                      <span className={`status-badge ${statusClasses[review.status]}`}>
-                        {statusLabels[review.status]}
-                      </span>
+                      <div className="author-info">
+                        <span className="author-name">{review.author.name}</span>
+                      </div>
                     </div>
-                    <div className="review-card-body">
-                      <div className="user-row">
-                        <div className="user-avatar">{review.userAvatar}</div>
-                        <div className="user-info">
-                          <Link to={`/admin/users/${review.userId}`} className="user-name">{review.userName}</Link>
-                          <span className="user-id">ID: {review.userId}</span>
-                        </div>
-                        <div className="rating-display">
-                          <span className="rating-stars">{'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}</span>
-                        </div>
-                      </div>
-                      <div className="review-content">
-                        <div className="review-title">{review.title}</div>
-                        <div className="review-text">{review.content}</div>
-                      </div>
-                      {review.images.length > 0 && (
+                  </td>
+                  <td>
+                    <div className="rating-cell" aria-label={`${review.rating} trên 5 sao`}>
+                      {renderStars(review.rating)}
+                    </div>
+                  </td>
+                  <td>
+                    <div className="content-cell">
+                      <p className="review-content">{review.content}</p>
+                      {review.reportedReason && (
+                        <span className="reported-badge">
+                          <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+                          Được báo cáo: {review.reportedReason} ({review.reportedCount} lần)
+                        </span>
+                      )}
+                      {review.images && review.images.length > 0 && (
                         <div className="review-images">
-                          {review.images.slice(0, 4).map((img, idx) => (
-                            <img key={idx} src={img} alt={`Review image ${idx + 1}`} className="review-image" />
+                          {review.images.map((_img, idx) => (
+                            <div key={idx} className="review-image-placeholder">
+                              <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                                <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                <polyline points="21 15 16 10 5 21"></polyline>
+                              </svg>
+                            </div>
                           ))}
-                          {review.images.length > 4 && (
-                            <span className="more-images">+{review.images.length - 4}</span>
-                          )}
-                        </div>
-                      )}
-                      {review.status === 'hidden' && review.violationType && (
-                        <div className="violation-info">
-                          <span className="violation-badge">{violationLabels[review.violationType]}</span>
-                          <span className="violation-note">{review.violationNote}</span>
                         </div>
                       )}
                     </div>
-                    <div className="review-card-footer">
-                      <div className="interaction-stats">
-                        <span className="interaction-item">
-                          <span className="material-symbols-outlined">thumb_up</span>
-                          {review.helpfulCount}
-                        </span>
-                        <span className="interaction-item">
-                          <span className="material-symbols-outlined">flag</span>
-                          {review.reportedCount}
-                        </span>
-                      </div>
-                      <div className="review-date">{review.createdAt}</div>
+                  </td>
+                  <td>
+                    <div className="product-cell">
+                      <span className="product-name">{review.product.name}</span>
+                      <span className="product-shop">{review.product.shop}</span>
                     </div>
-                  </article>
-                ))}
-              </div>
-            ) : (
-              <div className="empty-state">
-                <span className="material-symbols-outlined">rate_review</span>
-                <p>Không tìm thấy đánh giá nào</p>
-              </div>
-            )}
-          </div>
-        )}
+                  </td>
+                  <td className="date-cell">{review.date}</td>
+                  <td>
+                    <span className={`status-badge ${getStatusClass(review.status)}`}>
+                      {getStatusLabel(review.status)}
+                    </span>
+                  </td>
+                  <td className="actions-col">
+                    <div className="action-buttons">
+                      {review.status === 'reported' && (
+                        <button
+                          type="button"
+                          className="action-btn action-hide"
+                          aria-label={`Ẩn đánh giá của ${review.author.name}`}
+                          onClick={() => openHideModal(review)}
+                        >
+                          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-4.47 0-8.26-3.62-8.94-8.94"></path>
+                            <path d="M1 1l22 22"></path>
+                          </svg>
+                        </button>
+                      )}
+                      {review.status === 'hidden' && (
+                        <button
+                          type="button"
+                          className="action-btn action-restore"
+                          aria-label={`Khôi phục đánh giá của ${review.author.name}`}
+                          onClick={() => { /* TODO: restore */ }}
+                        >
+                          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                            <path d="M23 4v6h-6"></path>
+                            <path d="M1 20v-6h6"></path>
+                            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                          </svg>
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+              {filteredReviews.length === 0 && (
+                <tr>
+                  <td colSpan={7} className="empty-state">
+                    <svg className="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                    </svg>
+                    <p>Không có đánh giá nào</p>
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
 
-        {totalPages > 1 && (
+        <div className="pagination-footer">
+          <span className="pagination-info">Hiển thị 1–{filteredReviews.length} trên {filteredReviews.length} đánh giá</span>
           <nav className="pagination" aria-label="Phân trang">
-            <button type="button" className="page-btn" disabled={currentPage === 1} onClick={() => setCurrentPage(p => p - 1)}>
-              <span className="material-symbols-outlined">chevron_left</span>
-            </button>
-            {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-              <button key={page} type="button" className={`page-btn page-number ${currentPage === page ? 'active' : ''}`} onClick={() => setCurrentPage(page)}>
-                {page}
-              </button>
-            ))}
-            <button type="button" className="page-btn" disabled={currentPage === totalPages} onClick={() => setCurrentPage(p => p + 1)}>
-              <span className="material-symbols-outlined">chevron_right</span>
-            </button>
+            <button type="button" className="page-btn" disabled aria-label="Trang trước">Trước</button>
+            <button type="button" className="page-btn page-number active" aria-current="page" aria-label="Trang 1">1</button>
+            <button type="button" className="page-btn" aria-label="Trang sau">Sau</button>
           </nav>
-        )}
-      </div>
-    </section>
+        </div>
+      </section>
+
+      {/* Hide Modal */}
+      {modal && (
+        <div className="modal-overlay" onClick={closeModal} role="dialog" aria-modal="true" aria-labelledby="modal-title">
+          <div className="modal" onClick={e => e.stopPropagation()}>
+            <header className="modal-header">
+              <h2 id="modal-title" className="modal-title">Ẩn đánh giá</h2>
+              <button type="button" className="modal-close" onClick={closeModal} aria-label="Đóng">
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+            </header>
+            <div className="modal-body">
+              <p className="modal-message">Bạn có chắc chắn muốn ẩn đánh giá này? Hành động này không thể hoàn tác từ giao diện.</p>
+              <div className="review-preview">
+                <div className="preview-author">
+                  <div className={`author-avatar ${getAvatarBgClass(modal.review?.author.avatarBg || 'primary')}`}>
+                    {modal.review?.author.avatar}
+                  </div>
+                  <div>
+                    <span className="preview-name">{modal.review?.author.name}</span>
+                    <span className="preview-date">{modal.review?.date}</span>
+                  </div>
+                </div>
+                <p className="preview-content">{modal.review?.content}</p>
+                {modal.review?.reportedReason && (
+                  <span className="reported-badge">
+                    Được báo cáo: {modal.review.reportedReason}
+                  </span>
+                )}
+              </div>
+            </div>
+            <footer className="modal-footer">
+              <button type="button" className="btn btn-secondary" onClick={closeModal}>Hủy</button>
+              <button type="button" className="btn btn-danger" onClick={handleHide}>Ẩn đánh giá</button>
+            </footer>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

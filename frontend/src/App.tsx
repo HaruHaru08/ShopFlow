@@ -35,6 +35,8 @@ import AdminOrdersPage from './pages/admin/AdminOrdersPage';
 import AdminVouchersPage from './pages/admin/AdminVouchersPage';
 import AdminReviewsPage from './pages/admin/AdminReviewsPage';
 import AdminAuditPage from './pages/admin/AdminAuditPage';
+import AdminCommissionPage from './pages/admin/AdminCommissionPage';
+import AdminActivityLogPage from './pages/admin/AdminActivityLogPage';
 
 export default function App() {
   return (
@@ -91,6 +93,8 @@ export default function App() {
             <Route path="vouchers" element={<AdminVouchersPage />} />
             <Route path="reviews" element={<AdminReviewsPage />} />
             <Route path="audit" element={<AdminAuditPage />} />
+            <Route path="commission" element={<AdminCommissionPage />} />
+            <Route path="activity-log" element={<AdminActivityLogPage />} />
           </Route>
 
           {/* Trang dang nhap/dang ky nam ngoai StorefrontLayout de full-man hinh split-screen theo Figma */}

@@ -67,6 +67,56 @@ class AuthFlowTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void register_phone_only_ok_and_login_with_phone() throws Exception {
+        postJson("/api/v1/auth/register", """
+                {"phone":"0987654321","password":"%s","fullName":"Chi Dien Thoai"}""".formatted(PASSWORD))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.userId").isNotEmpty())
+                .andExpect(jsonPath("$.data.phone").value("0987654321"));
+
+        postJson("/api/v1/auth/login", """
+                {"email":"0987654321","password":"%s"}""".formatted(PASSWORD))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.user.phone").value("0987654321"))
+                .andExpect(jsonPath("$.data.user.roles[0]").value("CUSTOMER"));
+    }
+
+    @Test
+    void register_phone_duplicate_409() throws Exception {
+        String body = """
+                {"phone":"0987654322","password":"%s","fullName":"Trung So"}""".formatted(PASSWORD);
+        postJson("/api/v1/auth/register", body).andExpect(status().isOk());
+        postJson("/api/v1/auth/register", body)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("EMAIL_OR_PHONE_ALREADY_REGISTERED"));
+    }
+
+    @Test
+    void register_missing_both_email_and_phone_400() throws Exception {
+        postJson("/api/v1/auth/register", """
+                {"email":"","password":"%s","fullName":"Thieu Het"}""".formatted(PASSWORD))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_REQUEST"));
+    }
+
+    @Test
+    void register_invalid_phone_400() throws Exception {
+        postJson("/api/v1/auth/register", """
+                {"phone":"abc123","password":"%s","fullName":"Sai So"}""".formatted(PASSWORD))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_REQUEST"));
+    }
+
+    @Test
+    void register_invalid_email_400() throws Exception {
+        postJson("/api/v1/auth/register", """
+                {"email":"not-an-email","password":"%s","fullName":"Sai Email"}""".formatted(PASSWORD))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_REQUEST"));
+    }
+
+    @Test
     void login_ok_sets_httponly_cookie() throws Exception {
         seedUser("login-ok@test.vn");
         postJson("/api/v1/auth/login", """

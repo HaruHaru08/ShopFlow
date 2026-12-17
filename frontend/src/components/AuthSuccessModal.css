@@ -1,0 +1,99 @@
+/* Modal thông báo đăng ký / đăng nhập thành công (luôn giao diện sáng) */
+.auth-success-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sf-space-4, 24px);
+  background: rgba(27, 27, 36, 0.45);
+  animation: auth-success-fade-in 180ms ease-out;
+}
+
+.auth-success-modal {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--sf-space-3, 16px);
+  padding: var(--sf-space-5, 32px) var(--sf-space-4, 24px) var(--sf-space-4, 24px);
+  background: var(--sf-bg-card, #ffffff);
+  color: var(--sf-text-dark, #1b1b24);
+  border: 1px solid var(--sf-border-card, rgba(199, 196, 216, 0.5));
+  border-radius: var(--sf-radius-lg, 16px);
+  box-shadow: 0 20px 25px -5px rgba(27, 27, 36, 0.18), 0 8px 10px -6px rgba(27, 27, 36, 0.1);
+  animation: auth-success-pop-in 220ms ease-out;
+}
+
+.auth-success-icon {
+  width: 64px;
+  height: 64px;
+}
+
+.auth-success-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.auth-success-title {
+  margin: 0;
+  font: 700 22px/30px var(--sf-font-family, 'Plus Jakarta Sans', system-ui, sans-serif);
+  letter-spacing: -0.25px;
+  color: var(--sf-text-dark, #1b1b24);
+}
+
+.auth-success-message {
+  margin: 0;
+  font: 400 14px/21px var(--sf-font-family, 'Plus Jakarta Sans', system-ui, sans-serif);
+  color: var(--sf-text-body, #464555);
+  text-wrap: pretty;
+}
+
+.auth-success-progress {
+  width: 100%;
+  height: 4px;
+  margin-top: var(--sf-space-1, 4px);
+  border-radius: var(--sf-radius-full, 9999px);
+  background: #dcfce7;
+  overflow: hidden;
+}
+
+.auth-success-progress span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: #16a34a;
+  transform-origin: left center;
+  animation: auth-success-progress 2s linear forwards;
+}
+
+@keyframes auth-success-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes auth-success-pop-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes auth-success-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-success-overlay,
+  .auth-success-modal,
+  .auth-success-progress span {
+    animation: none;
+  }
+  .auth-success-progress span {
+    transform: scaleX(1);
+  }
+}

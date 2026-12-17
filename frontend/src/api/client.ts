@@ -1,6 +1,9 @@
 // API client chung cho ca 3 khu vuc (storefront / shop / admin).
 // Access token giu trong memory (bien module); refresh token do backend quan ly qua httpOnly cookie.
-const BASE_URL: string = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080/api/v1';
+// Dung duong dan tuong doi mac dinh: nginx (docker) / vite dev proxy se chuyen /api -> backend.
+// Nho vay khong phu thuoc host (localhost hay 127.0.0.1) va khong vuong CORS.
+export const API_BASE_URL: string = import.meta.env.VITE_API_BASE_URL ?? '/api/v1';
+const BASE_URL: string = API_BASE_URL;
 
 const VIETNAMESE_MESSAGES: Record<string, string> = {
   INVALID_CREDENTIALS: 'Email/SĐT hoặc mật khẩu không đúng',
@@ -132,7 +135,8 @@ export const apiDelete = <T>(path: string) => api<T>(path, { method: 'DELETE' })
 export interface AuthUser {
   id: string;
   fullName: string;
-  email: string;
+  email?: string;
+  phone?: string;
   roles: string[];
 }
 

@@ -31,7 +31,7 @@ describe('api()', () => {
     await api('/admin/shops');
 
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe('http://localhost:8080/api/v1/admin/shops');
+    expect(url).toBe('/api/v1/admin/shops');
     expect(init.credentials).toBe('include');
     expect(init.headers.Authorization).toBe('Bearer tok-123');
   });

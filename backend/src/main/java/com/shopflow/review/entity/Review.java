@@ -11,15 +11,45 @@ public class Review {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // TODO F53: order_item_id duy nhat (mot dong hang danh gia mot lan); bang review_images chua anh
+    @Column(name = "shop_order_id", nullable = false)
+    private Long shopOrderId;
+
+    @Column(name = "order_item_id", nullable = false)
     private Long orderItemId;
-    private Long userId;
-    private Long productId;
+
+    @Column(name = "customer_id", nullable = false)
+    private Long customerId;
+
+    @Column(name = "shop_id", nullable = false)
     private Long shopId;
+
+    @Column(name = "sku_id", nullable = false)
+    private Long skuId;
+
+    @Column(name = "rating", nullable = false, columnDefinition = "TINYINT")
     private int rating; // 1-5
-    private String comment;
-    private String status; // VISIBLE / HIDDEN (Admin an - F55)
-    private String hiddenReason;
-    private String shopReply; // F55
+
+    @Column(name = "content", columnDefinition = "TEXT")
+    private String content;
+
+    @Column(name = "images", columnDefinition = "JSON")
+    private String images; // JSON array of image URLs
+
+    @Column(name = "is_anonymous", nullable = false)
+    private boolean isAnonymous = false;
+
+    @Column(name = "seller_reply", columnDefinition = "TEXT")
+    private String sellerReply;
+
+    @Column(name = "replied_at")
+    private Instant repliedAt;
+
+    @Column(name = "status", nullable = false, length = 20)
+    private String status = "PUBLISHED"; // PUBLISHED, HIDDEN, DELETED
+
+    @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
+
+    @Column(name = "updated_at", nullable = false)
+    private Instant updatedAt = Instant.now();
 }

@@ -12,17 +12,66 @@ public class ShopOrder {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // TODO F25: don con (bang checkout_order la don tong; order_item, order_status_history, payment, shipment la cac bang phu)
-    // luu ban sao: shop_name, receiver_*, ship_address, gia, gia von, ty le hoa hong tai thoi diem dat
-    private String code;
+    @Column(name = "checkout_order_id", nullable = false)
     private Long checkoutOrderId;
+
+    @Column(name = "shop_id", nullable = false)
     private Long shopId;
-    private String status; // vong doi don 7.1: CHO_XAC_NHAN / CHO_THANH_TOAN / DANG_DONG_GOI / DANG_GIAO / HOAN_THANH / DA_HUY / GIAO_THAT_BAI / DA_TRA_HANG
-    private BigDecimal subtotal;
-    private BigDecimal shippingFee;
-    private BigDecimal total;
-    private String paymentMethod; // COD / VIETQR / PAYOS
-    private String paymentStatus;
-    private String trackingCode;
-    private Instant expiresAt;
+
+    @Column(name = "order_code", nullable = false, length = 50)
+    private String orderCode;
+
+    @Column(name = "status", nullable = false, length = 20)
+    private String status = "PENDING";
+
+    @Column(name = "subtotal", nullable = false)
+    private Long subtotal = 0L;
+
+    @Column(name = "shipping_fee", nullable = false)
+    private Long shippingFee = 0L;
+
+    @Column(name = "shop_voucher_discount", nullable = false)
+    private Long shopVoucherDiscount = 0L;
+
+    @Column(name = "platform_voucher_prorated", nullable = false)
+    private Long platformVoucherProrated = 0L;
+
+    @Column(name = "commission_rate", nullable = false, precision = 5, scale = 2)
+    private BigDecimal commissionRate;
+
+    @Column(name = "commission_amount", nullable = false)
+    private Long commissionAmount = 0L;
+
+    @Column(name = "seller_amount", nullable = false)
+    private Long sellerAmount = 0L;
+
+    @Column(name = "shipping_address", nullable = false, columnDefinition = "JSON")
+    private String shippingAddress;
+
+    @Column(name = "seller_note", length = 500)
+    private String sellerNote;
+
+    @Column(name = "confirmed_at")
+    private Instant confirmedAt;
+
+    @Column(name = "packed_at")
+    private Instant packedAt;
+
+    @Column(name = "shipped_at")
+    private Instant shippedAt;
+
+    @Column(name = "delivered_at")
+    private Instant deliveredAt;
+
+    @Column(name = "cancelled_at")
+    private Instant cancelledAt;
+
+    @Column(name = "cancel_reason", length = 500)
+    private String cancelReason;
+
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private Instant createdAt = Instant.now();
+
+    @Column(name = "updated_at", nullable = false)
+    private Instant updatedAt = Instant.now();
 }

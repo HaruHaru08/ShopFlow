@@ -11,7 +11,8 @@ public class AuthDtos {
     @NoArgsConstructor
     @AllArgsConstructor
     public static class RegisterRequest {
-        @NotBlank @Email @Size(max = 255)
+        // Email hoặc số điện thoại (ít nhất một trường) — kiểm tra ở AccountService.register.
+        @Email @Size(max = 255)
         private String email;
 
         @Size(max = 20)
@@ -31,6 +32,7 @@ public class AuthDtos {
     public static class RegisterResponse {
         private Long userId;
         private String email;
+        private String phone;
         private String message;
     }
 

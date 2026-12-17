@@ -91,6 +91,21 @@ describe('AuthContext', () => {
     expect(probe.user).toBeUndefined();
   });
 
+  it('initializing: true cho đến khi bootstrap refresh xong (thành công hay thất bại)', async () => {
+    let resolveFetch: (r: Response) => void = () => {};
+    fetchMock.mockReturnValueOnce(new Promise<Response>((res) => { resolveFetch = res; }));
+    render(
+      <AuthProvider>
+        <Probe />
+      </AuthProvider>
+    );
+    expect(probe.initializing).toBe(true);
+
+    resolveFetch(jsonResponse({ success: false }, 401));
+    await waitFor(() => expect(probe.initializing).toBe(false));
+    expect(probe.role).toBeNull();
+  });
+
   it('logout: gọi API rồi xóa state', async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse({ success: false }, 401)); // bootstrap refresh: chưa đăng nhập
     fetchMock.mockResolvedValueOnce(jsonResponse({ success: true, data: null })); // logout

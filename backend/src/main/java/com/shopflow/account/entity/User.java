@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
 @Builder
 public class User extends BaseEntity implements UserDetails {
 
-    @Column(name = "email", nullable = false, unique = true, length = 255)
+    @Column(name = "email", unique = true, length = 255)
     private String email;
 
     @Column(name = "phone", unique = true, length = 20)
@@ -78,7 +78,7 @@ public class User extends BaseEntity implements UserDetails {
 
     @Override
     public String getUsername() {
-        return email;
+        return email != null ? email : phone;
     }
 
     @Override

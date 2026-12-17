@@ -512,6 +512,25 @@
   border-radius: var(--st-radius-sm);
 }
 
+/* Field-level validation error (hiện ngay dưới ô input) */
+.login-page .field-error {
+  display: block;
+  font: var(--st-body-sm);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--st-error);
+}
+
+.login-page .input.input-error {
+  border-color: var(--st-error);
+}
+
+.login-page .input.input-error:focus {
+  border-color: var(--st-error);
+  box-shadow: 0 0 0 2px rgba(186, 26, 26, 0.18);
+}
+
 /* Error Message */
 .error-message {
   display: flex;

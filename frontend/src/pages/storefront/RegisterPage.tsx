@@ -1,11 +1,22 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { register as apiRegister } from '../../api/client';
+import { ApiError, login as apiLogin, register as apiRegister } from '../../api/client';
+import { useAuth } from '../../auth/AuthContext';
 import { splitEmailOrPhone } from '../../auth/identifier';
+import {
+  validateRegister,
+  validateRegisterField,
+  type RegisterErrors,
+  type RegisterField,
+  type RegisterForm,
+} from '../../auth/validation';
+import AuthSuccessModal from '../../components/AuthSuccessModal';
 import './RegisterPage.css';
 
+const MODAL_REDIRECT_MS = 2000;
+
 export default function RegisterPage() {
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<RegisterForm>({
     fullName: '',
     emailOrPhone: '',
     password: '',
@@ -14,11 +25,24 @@ export default function RegisterPage() {
   });
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<RegisterErrors>({});
+  const [successOpen, setSuccessOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [passwordStrength, setPasswordStrength] = useState(0);
 
+  const { loginWithResponse } = useAuth();
   const navigate = useNavigate();
+
+  // Modal đăng ký thành công tự đóng và chuyển về trang chủ sau 2 giây.
+  useEffect(() => {
+    if (!successOpen) return;
+    const timer = window.setTimeout(() => {
+      setSuccessOpen(false);
+      navigate('/', { replace: true });
+    }, MODAL_REDIRECT_MS);
+    return () => window.clearTimeout(timer);
+  }, [successOpen, navigate]);
 
   const updatePasswordStrength = (value: string) => {
     let score = 0;
@@ -29,47 +53,72 @@ export default function RegisterPage() {
     setPasswordStrength(score);
   };
 
-  const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    setForm(prev => ({ ...prev, password: value }));
-    updatePasswordStrength(value);
+  const setFieldError = (field: RegisterField, message: string | undefined) => {
+    setFieldErrors((prev) => {
+      if (prev[field] === message) return prev;
+      const next = { ...prev };
+      if (message) next[field] = message;
+      else delete next[field];
+      return next;
+    });
   };
 
-  const handleConfirmPasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setForm(prev => ({ ...prev, confirmPassword: e.target.value }));
+  const updateField = <K extends RegisterField>(field: K, value: RegisterForm[K]) => {
+    const next = { ...form, [field]: value };
+    setForm(next);
+    setServerError(null);
+    setFieldError(field, validateRegisterField(field, next));
+    if (field === 'password' && next.confirmPassword !== '') {
+      setFieldError('confirmPassword', validateRegisterField('confirmPassword', next));
+    }
+  };
+
+  const handlePasswordChange = (value: string) => {
+    updatePasswordStrength(value);
+    updateField('password', value);
   };
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    setError(null);
+    setServerError(null);
+    const errors = validateRegister(form);
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) return;
 
     const identity = splitEmailOrPhone(form.emailOrPhone);
-    if (!identity) {
-      setError('Vui lòng nhập email hợp lệ hoặc số điện thoại 9-11 số');
-      return;
-    }
-    if (form.password !== form.confirmPassword) {
-      setError('Mật khẩu nhập lại không khớp');
-      return;
-    }
-    if (!form.terms) {
-      setError('Vui lòng đồng ý với Điều khoản sử dụng và Chính sách bảo mật');
-      return;
-    }
+    if (!identity) return;
 
     setLoading(true);
+    let registered = false;
     try {
-      // Backend chỉ cấp token khi đăng nhập — sau đăng ký về trang login kèm banner.
+      // Đăng ký tài khoản (email hoặc số điện thoại).
       await apiRegister({
-        fullName: form.fullName,
+        fullName: form.fullName.trim(),
         email: identity.email ?? '',
         phone: identity.phone,
         password: form.password,
       });
-      navigate('/login?registered=1');
+      registered = true;
+      // Đăng ký thành công thì tự đăng nhập luôn, không bắt người dùng đăng nhập lại.
+      const loginRes = await apiLogin({
+        email: form.emailOrPhone.trim(),
+        password: form.password,
+        rememberMe: false,
+      });
+      loginWithResponse(loginRes);
+      setSuccessOpen(true);
     } catch (err: unknown) {
+      if (registered) {
+        // Đã tạo tài khoản nhưng tự đăng nhập lỗi -> về trang đăng nhập kèm banner.
+        navigate('/login?registered=1');
+        return;
+      }
+      if (err instanceof ApiError && err.code === 'EMAIL_OR_PHONE_ALREADY_REGISTERED') {
+        setFieldError('emailOrPhone', err.message);
+        return;
+      }
       const message = err instanceof Error ? err.message : 'Đăng ký thất bại';
-      setError(message);
+      setServerError(message);
     } finally {
       setLoading(false);
     }
@@ -208,26 +257,35 @@ export default function RegisterPage() {
             {/* Register Form */}
             <form onSubmit={onSubmit} className="register-form" data-node-id="1:148">
               {/* Full Name */}
-              <label className="form-field" data-node-id="1:149">
-                <span className="field-label" data-node-id="1:150">Họ và tên</span>
+              <div className="form-field" data-node-id="1:149">
+                <label htmlFor="register-full-name" className="field-label" data-node-id="1:150">Họ và tên</label>
                 <div className="input-wrapper" data-node-id="1:151">
                   <input
+                    id="register-full-name"
                     type="text"
                     name="full_name"
                     autoComplete="name"
                     placeholder="Nguyễn Minh Anh"
                     value={form.fullName}
-                    onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-                    className="input"
+                    onChange={(e) => updateField('fullName', e.target.value)}
+                    onBlur={() => setFieldError('fullName', validateRegisterField('fullName', form))}
+                    className={`input${fieldErrors.fullName ? ' input-error' : ''}`}
                     data-node-id="1:152"
                     disabled={loading}
+                    aria-invalid={fieldErrors.fullName ? 'true' : undefined}
+                    aria-describedby={fieldErrors.fullName ? 'register-full-name-error' : undefined}
                   />
                 </div>
-              </label>
+                {fieldErrors.fullName && (
+                  <span id="register-full-name-error" className="field-error" role="alert">
+                    {fieldErrors.fullName}
+                  </span>
+                )}
+              </div>
 
               {/* Email or Phone */}
-              <label className="form-field" data-node-id="1:153">
-                <span className="field-label" data-node-id="1:154">Email hoặc số điện thoại</span>
+              <div className="form-field" data-node-id="1:153">
+                <label htmlFor="register-identifier" className="field-label" data-node-id="1:154">Email hoặc số điện thoại</label>
                 <div className="input-wrapper" data-node-id="1:155">
                   <span className="input-icon" aria-hidden="true">
                     <svg className="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
@@ -238,18 +296,27 @@ export default function RegisterPage() {
                     </svg>
                   </span>
                   <input
+                    id="register-identifier"
                     type="text"
                     name="identifier"
                     autoComplete="username"
                     placeholder="ban@example.com hoặc 0912 345 678"
                     value={form.emailOrPhone}
-                    onChange={(e) => setForm({ ...form, emailOrPhone: e.target.value })}
-                    className="input"
+                    onChange={(e) => updateField('emailOrPhone', e.target.value)}
+                    onBlur={() => setFieldError('emailOrPhone', validateRegisterField('emailOrPhone', form))}
+                    className={`input${fieldErrors.emailOrPhone ? ' input-error' : ''}`}
                     data-node-id="1:156"
                     disabled={loading}
+                    aria-invalid={fieldErrors.emailOrPhone ? 'true' : undefined}
+                    aria-describedby={fieldErrors.emailOrPhone ? 'register-identifier-error' : undefined}
                   />
                 </div>
-              </label>
+                {fieldErrors.emailOrPhone && (
+                  <span id="register-identifier-error" className="field-error" role="alert">
+                    {fieldErrors.emailOrPhone}
+                  </span>
+                )}
+              </div>
 
               {/* Password + Strength Indicator */}
               <div className="form-field password-field" data-node-id="1:157">
@@ -262,10 +329,13 @@ export default function RegisterPage() {
                     autoComplete="new-password"
                     placeholder="Tối thiểu 8 ký tự"
                     value={form.password}
-                    onChange={handlePasswordChange}
-                    className="input"
+                    onChange={(e) => handlePasswordChange(e.target.value)}
+                    onBlur={() => setFieldError('password', validateRegisterField('password', form))}
+                    className={`input${fieldErrors.password ? ' input-error' : ''}`}
                     data-node-id="1:160"
                     disabled={loading}
+                    aria-invalid={fieldErrors.password ? 'true' : undefined}
+                    aria-describedby={fieldErrors.password ? 'register-password-error' : undefined}
                   />
                   <button
                     id="toggle-register-password"
@@ -280,6 +350,11 @@ export default function RegisterPage() {
                     <span className="material-symbols-outlined" aria-hidden="true">{showPassword ? 'visibility_off' : 'visibility'}</span>
                   </button>
                 </div>
+                {fieldErrors.password && (
+                  <span id="register-password-error" className="field-error" role="alert">
+                    {fieldErrors.password}
+                  </span>
+                )}
 
                 {/* Password Strength Indicator Bar */}
                 <div className="strength-indicator" data-node-id="1:162" aria-live="polite">
@@ -309,10 +384,13 @@ export default function RegisterPage() {
                     autoComplete="new-password"
                     placeholder="Nhập lại mật khẩu của bạn"
                     value={form.confirmPassword}
-                    onChange={handleConfirmPasswordChange}
-                    className="input"
+                    onChange={(e) => updateField('confirmPassword', e.target.value)}
+                    onBlur={() => setFieldError('confirmPassword', validateRegisterField('confirmPassword', form))}
+                    className={`input${fieldErrors.confirmPassword ? ' input-error' : ''}`}
                     data-node-id="1:174"
                     disabled={loading}
+                    aria-invalid={fieldErrors.confirmPassword ? 'true' : undefined}
+                    aria-describedby={fieldErrors.confirmPassword ? 'register-confirm-password-error' : undefined}
                   />
                   <button
                     id="toggle-confirm-password"
@@ -327,20 +405,27 @@ export default function RegisterPage() {
                     <span className="material-symbols-outlined" aria-hidden="true">{showConfirmPassword ? 'visibility_off' : 'visibility'}</span>
                   </button>
                 </div>
+                {fieldErrors.confirmPassword && (
+                  <span id="register-confirm-password-error" className="field-error" role="alert">
+                    {fieldErrors.confirmPassword}
+                  </span>
+                )}
               </div>
 
               {/* Terms & Privacy Checkbox */}
-              <label className="form-field terms-field" data-node-id="1:176">
-                <span className="terms-checkbox" data-node-id="1:177">
+              <div className="form-field terms-field" data-node-id="1:176">
+                <label className="terms-checkbox" data-node-id="1:177">
                   <input
                     type="checkbox"
                     name="terms"
                     value="accepted"
                     checked={form.terms}
-                    onChange={(e) => setForm({ ...form, terms: e.target.checked })}
+                    onChange={(e) => updateField('terms', e.target.checked)}
                     className="checkbox"
                     data-node-id="1:178"
                     disabled={loading}
+                    aria-invalid={fieldErrors.terms ? 'true' : undefined}
+                    aria-describedby={fieldErrors.terms ? 'register-terms-error' : undefined}
                   />
                   <span className="terms-text" data-node-id="1:179">
                     Tôi đồng ý với
@@ -348,12 +433,17 @@ export default function RegisterPage() {
                     và
                     <a href="#bao-mat" className="terms-link" data-node-id="1:181">Chính sách bảo mật</a>
                   </span>
-                </span>
-              </label>
+                </label>
+                {fieldErrors.terms && (
+                  <span id="register-terms-error" className="field-error" role="alert">
+                    {fieldErrors.terms}
+                  </span>
+                )}
+              </div>
 
-              {/* Error message */}
-              {error && (
-                <div className="error-message" role="alert" data-node-id="1:182">{error}</div>
+              {/* Error message from server (lỗi validate hiện dưới từng ô) */}
+              {serverError && (
+                <div className="error-message" role="alert" data-node-id="1:182">{serverError}</div>
               )}
 
               {/* Submit Button - Orange Gradient */}
@@ -400,6 +490,12 @@ export default function RegisterPage() {
             </p>
           </div>
         </section>
+
+        <AuthSuccessModal
+          open={successOpen}
+          title="Đăng ký thành công"
+          message="Tài khoản đã được tạo và tự động đăng nhập. Đang chuyển về trang chủ..."
+        />
     </div>
   );
 }

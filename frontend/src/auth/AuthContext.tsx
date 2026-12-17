@@ -1,11 +1,13 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { setAccessToken, logout as apiLogout, type AuthUser, type LoginResponse } from '../api/client';
+import { API_BASE_URL, setAccessToken, logout as apiLogout, type AuthUser, type LoginResponse } from '../api/client';
 
 export type Role = 'CUSTOMER' | 'SELLER' | 'ADMIN';
 
 interface AuthState {
   user: AuthUser | undefined;
   role: Role | null;
+  /** true khi dang khoi phuc phien tu cookie refresh (bootstrap) — route guard phai cho. */
+  initializing: boolean;
   loginWithResponse: (res: LoginResponse) => void;
   logout: () => Promise<void>;
 }
@@ -24,13 +26,14 @@ function pickRole(roles: string[]): Role | null {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | undefined>(undefined);
   const [role, setRole] = useState<Role | null>(null);
+  const [initializing, setInitializing] = useState(true);
 
   // Bootstrap: thử refresh im lặng (cookie httpOnly) để phục hồi phiên sau reload.
   useEffect(() => {
     let cancelled = false;
     const bootstrap = async () => {
       try {
-        const res = await fetch(`${import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080/api/v1'}/auth/refresh`, {
+        const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
           method: 'POST',
           credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
@@ -44,6 +47,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setRole(pickRole(body.data.user.roles));
       } catch {
         // Chưa đăng nhập hoặc lỗi mạng — bỏ qua, người dùng ở trạng thái khách.
+      } finally {
+        if (!cancelled) setInitializing(false);
       }
     };
     void bootstrap();
@@ -75,7 +80,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  return <AuthContext.Provider value={{ user, role, loginWithResponse, logout }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user, role, initializing, loginWithResponse, logout }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth(): AuthState {

@@ -40,18 +40,42 @@ public class AccountService {
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider tokenProvider;
 
-    // F01: Đăng ký — tạo user CUSTOMER, KHÔNG tự đăng nhập (frontend đưa về /login?registered=1)
+    private static final java.util.regex.Pattern EMAIL_PATTERN =
+            java.util.regex.Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
+    private static final java.util.regex.Pattern PHONE_PATTERN =
+            java.util.regex.Pattern.compile("^\\+?\\d{9,11}$");
+
+    // F01: Đăng ký — tạo user CUSTOMER bằng email hoặc số điện thoại (không tự đăng nhập ở backend).
     @Transactional
     public AuthDtos.RegisterResponse register(AuthDtos.RegisterRequest request) {
-        String email = request.getEmail().trim().toLowerCase();
-        if (userRepository.existsByEmail(email)) {
-            throw new BusinessException(ErrorCode.EMAIL_OR_PHONE_ALREADY_REGISTERED,
-                    "Email đã được sử dụng");
+        String email = request.getEmail() != null && !request.getEmail().trim().isEmpty()
+                ? request.getEmail().trim().toLowerCase()
+                : null;
+        String phone = request.getPhone() != null && !request.getPhone().trim().isEmpty()
+                ? request.getPhone().trim()
+                : null;
+        if (email == null && phone == null) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST,
+                    "Vui lòng nhập email hoặc số điện thoại");
         }
-        String phone = request.getPhone() != null ? request.getPhone().trim() : null;
-        if (phone != null && !phone.isEmpty() && userRepository.existsByPhone(phone)) {
-            throw new BusinessException(ErrorCode.EMAIL_OR_PHONE_ALREADY_REGISTERED,
-                    "Số điện thoại đã được sử dụng");
+        if (email != null) {
+            if (!EMAIL_PATTERN.matcher(email).matches()) {
+                throw new BusinessException(ErrorCode.INVALID_REQUEST, "Email không hợp lệ");
+            }
+            if (userRepository.existsByEmail(email)) {
+                throw new BusinessException(ErrorCode.EMAIL_OR_PHONE_ALREADY_REGISTERED,
+                        "Email đã được sử dụng");
+            }
+        }
+        if (phone != null) {
+            if (!PHONE_PATTERN.matcher(phone).matches()) {
+                throw new BusinessException(ErrorCode.INVALID_REQUEST,
+                        "Số điện thoại phải gồm 9-11 chữ số (có thể bắt đầu bằng +)");
+            }
+            if (userRepository.existsByPhone(phone)) {
+                throw new BusinessException(ErrorCode.EMAIL_OR_PHONE_ALREADY_REGISTERED,
+                        "Số điện thoại đã được sử dụng");
+            }
         }
 
         Role customer = roleRepository.findByCode("CUSTOMER")
@@ -70,6 +94,7 @@ public class AccountService {
         return AuthDtos.RegisterResponse.builder()
                 .userId(user.getId())
                 .email(user.getEmail())
+                .phone(user.getPhone())
                 .message("Đăng ký thành công. Vui lòng đăng nhập.")
                 .build();
     }

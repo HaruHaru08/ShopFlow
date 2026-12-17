@@ -14,7 +14,7 @@
 
 ## B. Quy tắc làm việc theo brief dự án
 
-6. Chỉ làm trong `frontend/`, **không đụng vào `backend/`**.
+6. Chỉ làm trong `frontend/`, **không đụng vào `backend/`** — ngoại lệ được chủ dự án duyệt trong chat ngày 2026-12-16: cho phép sửa `backend/` để hỗ trợ đăng ký/đăng nhập bằng số điện thoại (F01/F02).
 7. Bám Figma: không tự bịa trang / nút / chữ; giữ nguyên văn bản tiếng Việt trong Figma.
 8. Mỗi lần đọc dữ liệu từ Figma đều tốn hạn mức: **không đọc lại cùng một node**; kết quả cần dùng lại thì lưu vào `docs/design/`.
 9. Chưa nối API: dùng dữ liệu mẫu (mock) trong `frontend/src/mocks`, để lại `TODO` tại chỗ cần nối API sau này.

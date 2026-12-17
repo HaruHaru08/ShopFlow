@@ -1,0 +1,900 @@
+.admin-commission-page {
+  padding: var(--sf-space-lg);
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.admin-commission-page .page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--sf-space-md);
+  margin-bottom: var(--sf-space-xl);
+  flex-wrap: wrap;
+}
+
+.admin-commission-page .header-left {
+  flex: 1;
+  min-width: 280px;
+}
+
+.admin-commission-page .page-title {
+  font-size: var(--sf-text-2xl);
+  font-weight: 700;
+  color: var(--sf-gray-900);
+  margin: 0 0 var(--sf-space-xs);
+}
+
+.admin-commission-page .page-subtitle {
+  font-size: var(--sf-text-base);
+  color: var(--sf-gray-600);
+  margin: 0;
+}
+
+.admin-commission-page .header-actions {
+  display: flex;
+  gap: var(--sf-space-sm);
+  flex-wrap: wrap;
+}
+
+.admin-commission-page .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sf-space-xs);
+  padding: var(--sf-space-sm) var(--sf-space-md);
+  font-size: var(--sf-text-sm);
+  font-weight: 500;
+  border-radius: var(--sf-radius-md);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all var(--sf-fast);
+  white-space: nowrap;
+}
+
+.admin-commission-page .btn-primary {
+  background: var(--sf-primary);
+  color: var(--sf-on-primary);
+  border-color: var(--sf-primary);
+}
+
+.admin-commission-page .btn-primary:hover {
+  background: var(--sf-primary-hover);
+  border-color: var(--sf-primary-hover);
+}
+
+.admin-commission-page .btn-secondary {
+  background: var(--sf-white);
+  color: var(--sf-gray-700);
+  border-color: var(--sf-gray-300);
+}
+
+.admin-commission-page .btn-secondary:hover {
+  background: var(--sf-gray-50);
+  border-color: var(--sf-gray-400);
+}
+
+.admin-commission-page .w-4 {
+  width: 16px;
+}
+
+.admin-commission-page .h-4 {
+  height: 16px;
+}
+
+/* Tabs */
+.admin-commission-page .tabs {
+  display: flex;
+  gap: var(--sf-space-xs);
+  border-bottom: 1px solid var(--sf-gray-200);
+  margin-bottom: var(--sf-space-lg);
+  overflow-x: auto;
+}
+
+.admin-commission-page .tab-btn {
+  padding: var(--sf-space-sm) var(--sf-space-lg);
+  font-size: var(--sf-text-sm);
+  font-weight: 500;
+  color: var(--sf-gray-600);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: all var(--sf-fast);
+  white-space: nowrap;
+  position: relative;
+}
+
+.admin-commission-page .tab-btn:hover {
+  color: var(--sf-gray-900);
+}
+
+.admin-commission-page .tab-btn.active {
+  color: var(--sf-primary);
+  border-bottom-color: var(--sf-primary);
+}
+
+/* Cards */
+.admin-commission-page .card {
+  background: var(--sf-white);
+  border: 1px solid var(--sf-gray-200);
+  border-radius: var(--sf-radius-lg);
+  overflow: hidden;
+  margin-bottom: var(--sf-space-lg);
+}
+
+.admin-commission-page .card-highlight {
+  border-color: var(--sf-primary);
+  background: linear-gradient(135deg, var(--sf-primary-50) 0%, var(--sf-white) 100%);
+}
+
+.admin-commission-page .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--sf-space-md);
+  padding: var(--sf-space-lg);
+  border-bottom: 1px solid var(--sf-gray-100);
+  flex-wrap: wrap;
+}
+
+.admin-commission-page .card-header-left {
+  flex: 1;
+  min-width: 200px;
+}
+
+.admin-commission-page .card-title {
+  font-size: var(--sf-text-lg);
+  font-weight: 600;
+  color: var(--sf-gray-900);
+  margin: 0 0 var(--sf-space-xs);
+}
+
+.admin-commission-page .card-desc {
+  font-size: var(--sf-text-sm);
+  color: var(--sf-gray-500);
+  margin: 0;
+}
+
+/* Highlight Card */
+.admin-commission-page .highlight-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sf-space-lg);
+  padding: var(--sf-space-xl);
+  border-bottom: 1px solid var(--sf-gray-200);
+  flex-wrap: wrap;
+}
+
+.admin-commission-page .rate-display {
+  flex-shrink: 0;
+}
+
+.admin-commission-page .rate-value {
+  font-size: 48px;
+  font-weight: 700;
+  color: var(--sf-primary);
+  line-height: 1;
+}
+
+.admin-commission-page .rate-info {
+  flex: 1;
+  min-width: 180px;
+}
+
+.admin-commission-page .rate-title {
+  font-size: var(--sf-text-lg);
+  font-weight: 600;
+  color: var(--sf-gray-900);
+  margin: 0 0 var(--sf-space-xs);
+}
+
+.admin-commission-page .rate-desc {
+  font-size: var(--sf-text-sm);
+  color: var(--sf-gray-600);
+  margin: 0 0 var(--sf-space-xs);
+}
+
+.admin-commission-page .rate-meta {
+  font-size: var(--sf-text-xs);
+  color: var(--sf-gray-500);
+}
+
+.admin-commission-page .highlight-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sf-space-md);
+  padding: var(--sf-space-lg) var(--sf-space-xl);
+  flex-wrap: wrap;
+}
+
+.admin-commission-page .rate-input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: var(--sf-space-xs);
+}
+
+.admin-commission-page .rate-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--sf-gray-300);
+  border-radius: var(--sf-radius-md);
+  background: var(--sf-white);
+  color: var(--sf-gray-700);
+  cursor: pointer;
+  transition: all var(--sf-fast);
+}
+
+.admin-commission-page .rate-btn:hover {
+  background: var(--sf-gray-50);
+  border-color: var(--sf-gray-400);
+}
+
+.admin-commission-page .rate-input {
+  width: 80px;
+  height: 36px;
+  text-align: center;
+  font-size: var(--sf-text-base);
+  font-weight: 600;
+  color: var(--sf-gray-900);
+  border: 1px solid var(--sf-gray-300);
+  border-radius: var(--sf-radius-md);
+  background: var(--sf-white);
+  -moz-appearance: textfield;
+}
+
+.admin-commission-page .rate-input::-webkit-outer-spin-button,
+.admin-commission-page .rate-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.admin-commission-page .rate-unit {
+  font-size: var(--sf-text-base);
+  font-weight: 600;
+  color: var(--sf-gray-600);
+}
+
+/* Table */
+.admin-commission-page .table-wrapper {
+  overflow-x: auto;
+}
+
+.admin-commission-page .data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--sf-text-sm);
+}
+
+.admin-commission-page .data-table th {
+  text-align: left;
+  padding: var(--sf-space-md);
+  font-weight: 600;
+  color: var(--sf-gray-600);
+  background: var(--sf-gray-50);
+  border-bottom: 1px solid var(--sf-gray-200);
+  white-space: nowrap;
+}
+
+.admin-commission-page .data-table td {
+  padding: var(--sf-space-md);
+  border-bottom: 1px solid var(--sf-gray-100);
+  color: var(--sf-gray-700);
+  vertical-align: middle;
+}
+
+.admin-commission-page .data-table tbody tr:hover {
+  background: var(--sf-gray-50);
+}
+
+.admin-commission-page .data-table .actions-col {
+  width: 120px;
+  text-align: right;
+}
+
+.admin-commission-page .text-right {
+  text-align: right;
+}
+
+/* Target cell */
+.admin-commission-page .target-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--sf-space-sm);
+}
+
+.admin-commission-page .target-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--sf-radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--sf-text-xs);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.admin-commission-page .target-avatar .w-4 {
+  width: 14px;
+  height: 14px;
+}
+
+.admin-commission-page .target-name {
+  font-weight: 500;
+  color: var(--sf-gray-900);
+}
+
+.admin-commission-page .rate-value-cell {
+  font-weight: 600;
+  color: var(--sf-primary);
+}
+
+.admin-commission-page .date-cell {
+  color: var(--sf-gray-600);
+  white-space: nowrap;
+}
+
+/* Badges */
+.admin-commission-page .type-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  font-size: var(--sf-text-xs);
+  font-weight: 500;
+  border-radius: var(--sf-radius-full);
+}
+
+.admin-commission-page .type-badge.type-category {
+  background: var(--sf-primary-100);
+  color: var(--sf-primary-700);
+}
+
+.admin-commission-page .type-badge.type-shop {
+  background: var(--sf-brand-violet-100);
+  color: var(--sf-brand-violet-700);
+}
+
+.admin-commission-page .status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  font-size: var(--sf-text-xs);
+  font-weight: 500;
+  border-radius: var(--sf-radius-full);
+}
+
+.admin-commission-page .status-badge .status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.admin-commission-page .status-badge.status-success {
+  background: var(--sf-status-success-bg);
+  color: var(--sf-status-success-text);
+}
+
+.admin-commission-page .status-badge.status-warning {
+  background: var(--sf-status-warning-bg);
+  color: var(--sf-status-warning-text);
+}
+
+.admin-commission-page .status-badge.status-neutral {
+  background: var(--sf-gray-100);
+  color: var(--sf-gray-600);
+}
+
+/* Action buttons */
+.admin-commission-page .action-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sf-space-xs);
+}
+
+.admin-commission-page .action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--sf-gray-200);
+  border-radius: var(--sf-radius-md);
+  background: var(--sf-white);
+  color: var(--sf-gray-600);
+  cursor: pointer;
+  transition: all var(--sf-fast);
+}
+
+.admin-commission-page .action-btn:hover {
+  background: var(--sf-gray-50);
+  border-color: var(--sf-gray-300);
+  color: var(--sf-gray-900);
+}
+
+.admin-commission-page .action-btn.action-delete:hover {
+  background: var(--sf-status-error-bg);
+  border-color: var(--sf-status-error);
+  color: var(--sf-status-error);
+}
+
+/* KPI Grid */
+.admin-commission-page .kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--sf-space-lg);
+  margin-bottom: var(--sf-space-lg);
+}
+
+.admin-commission-page .kpi-card {
+  background: var(--sf-white);
+  border: 1px solid var(--sf-gray-200);
+  border-radius: var(--sf-radius-lg);
+  padding: var(--sf-space-lg);
+}
+
+.admin-commission-page .kpi-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: var(--sf-space-md);
+}
+
+.admin-commission-page .kpi-label {
+  font-size: var(--sf-text-sm);
+  color: var(--sf-gray-600);
+  font-weight: 500;
+}
+
+.admin-commission-page .kpi-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--sf-radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.admin-commission-page .kpi-icon-primary {
+  background: var(--sf-primary-100);
+  color: var(--sf-primary);
+}
+
+.admin-commission-page .kpi-icon-success {
+  background: var(--sf-status-success-bg);
+  color: var(--sf-status-success-text);
+}
+
+.admin-commission-page .kpi-icon-info {
+  background: var(--sf-status-info-bg);
+  color: var(--sf-status-info-text);
+}
+
+.admin-commission-page .kpi-value {
+  font-size: var(--sf-text-2xl);
+  font-weight: 700;
+  color: var(--sf-gray-900);
+  margin-bottom: var(--sf-space-xs);
+}
+
+.admin-commission-page .kpi-trend {
+  font-size: var(--sf-text-xs);
+  color: var(--sf-gray-500);
+}
+
+.admin-commission-page .kpi-trend.trend-up {
+  color: var(--sf-status-success-text);
+}
+
+/* Chart Card */
+.admin-commission-page .card-chart {
+  padding-bottom: var(--sf-space-lg);
+}
+
+.admin-commission-page .chart-peak {
+  font-size: var(--sf-text-xs);
+  color: var(--sf-primary);
+  font-weight: 500;
+  background: var(--sf-primary-50);
+  padding: 4px 10px;
+  border-radius: var(--sf-radius-full);
+}
+
+.admin-commission-page .chart-wrapper {
+  padding: var(--sf-space-lg) var(--sf-space-xl);
+  height: 280px;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-commission-page .chart-bars {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--sf-space-md);
+  padding-bottom: var(--sf-space-lg);
+}
+
+.admin-commission-page .chart-bar {
+  flex: 1;
+  max-width: 50px;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 4px;
+  border-radius: var(--sf-radius-sm) var(--sf-radius-sm) 0 0;
+  background: linear-gradient(180deg, var(--sf-primary) 0%, var(--sf-primary-light) 100%);
+  transition: height var(--sf-slow) ease-out;
+  min-height: 8px;
+}
+
+.admin-commission-page .bar-value {
+  font-size: var(--sf-text-xs);
+  font-weight: 600;
+  color: var(--sf-gray-700);
+  opacity: 0;
+  transition: opacity var(--sf-normal);
+  white-space: nowrap;
+  margin-bottom: 4px;
+}
+
+.admin-commission-page .chart-bar:hover .bar-value {
+  opacity: 1;
+}
+
+.admin-commission-page .chart-labels {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sf-space-md);
+  padding: 0 var(--sf-space-md);
+}
+
+.admin-commission-page .chart-label {
+  flex: 1;
+  max-width: 50px;
+  text-align: center;
+  font-size: var(--sf-text-xs);
+  color: var(--sf-gray-500);
+  white-space: nowrap;
+}
+
+.admin-commission-page .chart-label.peak {
+  color: var(--sf-primary);
+  font-weight: 600;
+}
+
+/* Shop commission cell */
+.admin-commission-page .shop-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--sf-space-sm);
+}
+
+.admin-commission-page .shop-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--sf-radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--sf-text-sm);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.admin-commission-page .shop-name {
+  font-weight: 500;
+  color: var(--sf-gray-900);
+}
+
+.admin-commission-page .commission-cell {
+  font-weight: 600;
+  color: var(--sf-primary);
+}
+
+/* Pagination footer */
+.admin-commission-page .pagination-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--sf-space-md) var(--sf-space-lg);
+  border-top: 1px solid var(--sf-gray-100);
+  flex-wrap: wrap;
+  gap: var(--sf-space-md);
+}
+
+.admin-commission-page .pagination-info {
+  font-size: var(--sf-text-sm);
+  color: var(--sf-gray-500);
+}
+
+.admin-commission-page .pagination {
+  display: flex;
+  gap: var(--sf-space-xs);
+}
+
+.admin-commission-page .page-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 var(--sf-space-sm);
+  font-size: var(--sf-text-sm);
+  font-weight: 500;
+  color: var(--sf-gray-700);
+  background: var(--sf-white);
+  border: 1px solid var(--sf-gray-200);
+  border-radius: var(--sf-radius-md);
+  cursor: pointer;
+  transition: all var(--sf-fast);
+}
+
+.admin-commission-page .page-btn:hover:not(:disabled) {
+  background: var(--sf-gray-50);
+  border-color: var(--sf-gray-300);
+}
+
+.admin-commission-page .page-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.admin-commission-page .page-btn.page-number.active {
+  background: var(--sf-primary);
+  border-color: var(--sf-primary);
+  color: var(--sf-on-primary);
+}
+
+/* Modal */
+.admin-commission-page .modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sf-space-lg);
+  z-index: 1000;
+  animation: fadeIn var(--sf-fast) ease-out;
+}
+
+.admin-commission-page .modal {
+  background: var(--sf-white);
+  border-radius: var(--sf-radius-lg);
+  box-shadow: var(--sf-shadow-xl);
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: slideUp var(--sf-normal) ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.admin-commission-page .modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--sf-space-lg);
+  border-bottom: 1px solid var(--sf-gray-100);
+}
+
+.admin-commission-page .modal-title {
+  font-size: var(--sf-text-lg);
+  font-weight: 600;
+  color: var(--sf-gray-900);
+  margin: 0;
+}
+
+.admin-commission-page .modal-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  color: var(--sf-gray-500);
+  cursor: pointer;
+  border-radius: var(--sf-radius-md);
+  transition: all var(--sf-fast);
+}
+
+.admin-commission-page .modal-close:hover {
+  background: var(--sf-gray-100);
+  color: var(--sf-gray-900);
+}
+
+.admin-commission-page .modal-body {
+  padding: var(--sf-space-lg);
+}
+
+.admin-commission-page .form-group {
+  margin-bottom: var(--sf-space-lg);
+}
+
+.admin-commission-page .form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sf-space-md);
+}
+
+.admin-commission-page .form-label {
+  display: block;
+  font-size: var(--sf-text-sm);
+  font-weight: 500;
+  color: var(--sf-gray-700);
+  margin-bottom: var(--sf-space-xs);
+}
+
+.admin-commission-page .form-label .required {
+  color: var(--sf-status-error);
+  margin-left: 2px;
+}
+
+.admin-commission-page .form-input,
+.admin-commission-page .form-select {
+  width: 100%;
+  height: 40px;
+  padding: 0 var(--sf-space-md);
+  font-size: var(--sf-text-sm);
+  color: var(--sf-gray-900);
+  background: var(--sf-white);
+  border: 1px solid var(--sf-gray-300);
+  border-radius: var(--sf-radius-md);
+  transition: all var(--sf-fast);
+}
+
+.admin-commission-page .form-input:focus,
+.admin-commission-page .form-select:focus {
+  outline: none;
+  border-color: var(--sf-primary);
+  box-shadow: 0 0 0 3px var(--sf-primary-100);
+}
+
+.admin-commission-page .form-input::placeholder {
+  color: var(--sf-gray-400);
+}
+
+.admin-commission-page .form-error {
+  font-size: var(--sf-text-xs);
+  color: var(--sf-status-error);
+  margin-top: var(--sf-space-xs);
+}
+
+.admin-commission-page .modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sf-space-sm);
+  padding: var(--sf-space-lg);
+  border-top: 1px solid var(--sf-gray-100);
+}
+
+/* Skeleton */
+.admin-commission-page .skeleton {
+  background: linear-gradient(90deg, var(--sf-gray-100) 25%, var(--sf-gray-200) 50%, var(--sf-gray-100) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: var(--sf-radius-md);
+}
+
+.admin-commission-page .skeleton.page-title {
+  height: 28px;
+  width: 200px;
+}
+
+.admin-commission-page .skeleton.page-subtitle {
+  height: 16px;
+  width: 300px;
+  margin-top: 8px;
+}
+
+.admin-commission-page .skeleton.tabs {
+  height: 40px;
+  width: 300px;
+}
+
+.admin-commission-page .skeleton.card-highlight {
+  height: 160px;
+}
+
+.admin-commission-page .skeleton.card-table {
+  height: 300px;
+}
+
+.admin-commission-page .skeleton.card-chart {
+  height: 380px;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Avatar bg colors */
+.admin-commission-page .bg-primary { background: var(--sf-primary); color: var(--sf-on-primary); }
+.admin-commission-page .bg-status-error-bg { background: var(--sf-status-error-bg); color: var(--sf-status-error-text); }
+.admin-commission-page .bg-status-success-text { background: var(--sf-status-success-text); color: var(--sf-white); }
+.admin-commission-page .bg-brand-violet { background: var(--sf-brand-violet); color: var(--sf-on-primary); }
+.admin-commission-page .bg-status-warning-bg { background: var(--sf-status-warning-bg); color: var(--sf-status-warning-text); }
+.admin-commission-page .bg-status-info-text { background: var(--sf-status-info-text); color: var(--sf-white); }
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .admin-commission-page .highlight-main {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .admin-commission-page .rate-info {
+    width: 100%;
+  }
+
+  .admin-commission-page .highlight-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-commission-page .rate-input-wrapper {
+    justify-content: center;
+  }
+
+  .admin-commission-page .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .admin-commission-page {
+    padding: var(--sf-space-md);
+  }
+
+  .admin-commission-page .page-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-commission-page .header-actions {
+    justify-content: flex-start;
+  }
+
+  .admin-commission-page .card-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-commission-page .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-commission-page .data-table th,
+  .admin-commission-page .data-table td {
+    padding: var(--sf-space-sm);
+  }
+
+  .admin-commission-page .pagination-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-commission-page .pagination {
+    justify-content: center;
+  }
+}

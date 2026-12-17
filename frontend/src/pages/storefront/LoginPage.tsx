@@ -3,15 +3,23 @@ import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { apiPost, login as apiLogin, type LoginResponse } from '../../api/client';
 import { useAuth, type Role } from '../../auth/AuthContext';
 import { initGoogleButton, isGoogleConfigured } from '../../auth/google';
+import { validateLogin, validateLoginField, type LoginErrors, type LoginField } from '../../auth/validation';
+import AuthSuccessModal from '../../components/AuthSuccessModal';
 import './LoginPage.css';
+
+const MODAL_REDIRECT_MS = 2000;
 
 export default function LoginPage() {
   const [emailOrPhone, setEmailOrPhone] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<LoginErrors>({});
+  const [successOpen, setSuccessOpen] = useState(false);
+  const [successMessage, setSuccessMessage] = useState('');
   const [loading, setLoading] = useState(false);
+  const redirectTargetRef = useRef('/');
   const [params] = useSearchParams();
   const registered = params.get('registered') === '1';
 
@@ -22,19 +30,59 @@ export default function LoginPage() {
   const handleAuthSuccess = (res: LoginResponse) => {
     loginWithResponse(res);
     const role: Role | null = res.user.roles.includes('ADMIN') ? 'ADMIN' : res.user.roles.includes('SELLER') ? 'SELLER' : 'CUSTOMER';
-    navigate(role === 'ADMIN' ? '/admin' : role === 'SELLER' ? '/shop' : '/');
+    redirectTargetRef.current = role === 'ADMIN' ? '/admin' : role === 'SELLER' ? '/shop' : '/';
+    const displayName = res.user.fullName || res.user.email || res.user.phone || emailOrPhone.trim();
+    setSuccessMessage(`Chào mừng trở lại, ${displayName}! Đang chuyển trang...`);
+    setSuccessOpen(true);
+  };
+
+  // Modal thành công tự đóng và chuyển trang sau 2 giây.
+  useEffect(() => {
+    if (!successOpen) return;
+    const timer = window.setTimeout(() => {
+      setSuccessOpen(false);
+      navigate(redirectTargetRef.current, { replace: true });
+    }, MODAL_REDIRECT_MS);
+    return () => window.clearTimeout(timer);
+  }, [successOpen, navigate]);
+
+  const setFieldError = (field: LoginField, message: string | undefined) => {
+    setFieldErrors((prev) => {
+      if (prev[field] === message) return prev;
+      const next = { ...prev };
+      if (message) next[field] = message;
+      else delete next[field];
+      return next;
+    });
+  };
+
+  const onIdentifierChange = (value: string) => {
+    setEmailOrPhone(value);
+    setServerError(null);
+    setFieldError('identifier', validateLoginField('identifier', { identifier: value, password }));
+  };
+
+  const onPasswordChange = (value: string) => {
+    setPassword(value);
+    setServerError(null);
+    setFieldError('password', validateLoginField('password', { identifier: emailOrPhone, password: value }));
   };
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    setError(null);
+    setServerError(null);
+    const form = { identifier: emailOrPhone, password };
+    const errors = validateLogin(form);
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) return;
+
     setLoading(true);
     try {
-      const res = await apiLogin({ email: emailOrPhone, password, rememberMe });
+      const res = await apiLogin({ email: emailOrPhone.trim(), password, rememberMe });
       handleAuthSuccess(res);
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Đăng nhập thất bại';
-      setError(message);
+      setServerError(message);
     } finally {
       setLoading(false);
     }
@@ -44,13 +92,13 @@ export default function LoginPage() {
   useEffect(() => {
     if (!isGoogleConfigured() || !googleContainerRef.current) return;
     const cleanup = initGoogleButton(googleContainerRef.current, async (idToken) => {
-      setError(null);
+      setServerError(null);
       setLoading(true);
       try {
         const res = await apiPost<LoginResponse>('/auth/oauth2/google', { provider: 'GOOGLE', idToken });
         handleAuthSuccess(res);
       } catch (err: unknown) {
-        setError(err instanceof Error ? err.message : 'Đăng nhập Google thất bại');
+        setServerError(err instanceof Error ? err.message : 'Đăng nhập Google thất bại');
       } finally {
         setLoading(false);
       }
@@ -177,8 +225,8 @@ export default function LoginPage() {
             {/* Login Form */}
             <form onSubmit={onSubmit} className="login-form" data-node-id="1:26">
               {/* Email or Phone Input */}
-              <label className="form-field" data-node-id="1:27">
-                <span className="field-label" data-node-id="1:28">Email hoặc số điện thoại</span>
+              <div className="form-field" data-node-id="1:27">
+                <label htmlFor="login-identifier" className="field-label" data-node-id="1:28">Email hoặc số điện thoại</label>
                 <div className="input-wrapper" data-node-id="1:29">
                   <span className="input-icon" aria-hidden="true">
                     <svg className="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
@@ -189,18 +237,27 @@ export default function LoginPage() {
                     </svg>
                   </span>
                   <input
+                    id="login-identifier"
                     type="text"
                     name="identifier"
                     autoComplete="username"
                     placeholder="ban@example.com hoặc 0912 345 678"
                     value={emailOrPhone}
-                    onChange={(e) => setEmailOrPhone(e.target.value)}
-                    className="input"
+                    onChange={(e) => onIdentifierChange(e.target.value)}
+                    onBlur={() => setFieldError('identifier', validateLoginField('identifier', { identifier: emailOrPhone, password }))}
+                    className={`input${fieldErrors.identifier ? ' input-error' : ''}`}
                     data-node-id="1:30"
                     disabled={loading}
+                    aria-invalid={fieldErrors.identifier ? 'true' : undefined}
+                    aria-describedby={fieldErrors.identifier ? 'login-identifier-error' : undefined}
                   />
                 </div>
-              </label>
+                {fieldErrors.identifier && (
+                  <span id="login-identifier-error" className="field-error" role="alert">
+                    {fieldErrors.identifier}
+                  </span>
+                )}
+              </div>
 
               {/* Password Input with Show/Hide Toggle */}
               <div className="form-field password-field" data-node-id="1:31">
@@ -213,10 +270,13 @@ export default function LoginPage() {
                     autoComplete="current-password"
                     placeholder="••••••••"
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="input"
+                    onChange={(e) => onPasswordChange(e.target.value)}
+                    onBlur={() => setFieldError('password', validateLoginField('password', { identifier: emailOrPhone, password }))}
+                    className={`input${fieldErrors.password ? ' input-error' : ''}`}
                     data-node-id="1:34"
                     disabled={loading}
+                    aria-invalid={fieldErrors.password ? 'true' : undefined}
+                    aria-describedby={fieldErrors.password ? 'login-password-error' : undefined}
                   />
                   <button
                     id="toggle-password"
@@ -231,6 +291,11 @@ export default function LoginPage() {
                     <span className="material-symbols-outlined" aria-hidden="true">{showPassword ? 'visibility_off' : 'visibility'}</span>
                   </button>
                 </div>
+                {fieldErrors.password && (
+                  <span id="login-password-error" className="field-error" role="alert">
+                    {fieldErrors.password}
+                  </span>
+                )}
               </div>
 
               {/* Remember Me + Forgot Password Row */}
@@ -252,9 +317,9 @@ export default function LoginPage() {
                 <a href="#quen-mat-khau" className="forgot-password" data-node-id="1:40">Quên mật khẩu?</a>
               </div>
 
-              {/* Error message */}
-              {error && (
-                <div className="error-message" role="alert" data-node-id="1:41">{error}</div>
+              {/* Error message from server (lỗi validate hiện dưới từng ô) */}
+              {serverError && (
+                <div className="error-message" role="alert" data-node-id="1:41">{serverError}</div>
               )}
 
               {/* Primary Orange Gradient Submit Button */}
@@ -305,6 +370,12 @@ export default function LoginPage() {
             </p>
           </div>
         </section>
+
+        <AuthSuccessModal
+          open={successOpen}
+          title="Đăng nhập thành công"
+          message={successMessage}
+        />
     </div>
   );
 }
